@@ -1,0 +1,12 @@
+{% load news_extras %}
+{% for a in items %}{% include 'partials/_card.html' with a=a %}{% endfor %}
+{% if has_next %}
+<div class="loadmore-slot" id="loadmore">
+  <button type="button" class="btn-loadmore"
+          hx-get="{{ base_url }}?page={{ next_page }}"
+          hx-target="#loadmore" hx-swap="outerHTML">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lm-ic"><path d="M12 5v14m0 0 6-6m-6 6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {% if lang == 'fa' %}بارگذاری خبرهای بیشتر{% else %}Load more stories{% endif %}
+  </button>
+</div>
+{% endif %}

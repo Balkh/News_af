@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page">
+  <div class="unsub-card">
+    <div class="unsub-ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="44" height="44" aria-hidden="true">
+        {% if state == 'done' %}
+        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+        {% elif state == 'already' %}
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/>
+        {% else %}
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01" stroke-linecap="round"/>
+        {% endif %}
+      </svg>
+    </div>
+    {% if state == 'done' %}
+      <h1>{% if lang == 'fa' %}عضویت شما لغو شد{% else %}You have been unsubscribed{% endif %}</h1>
+      <p>
+        {% if lang == 'fa' %}
+          با عرض پوزش، دیگر گزیدهٔ خبری پامیر پست برای <b>{{ sub.email }}</b> ارسال نمی‌شود.
+          هر وقت خواستی دوباره می‌توانی از طریق فرم خبرنامه در سایت عضو شوی.
+        {% else %}
+          Sorry to see you go — the Pamir Post digest will no longer be sent to <b>{{ sub.email }}</b>.
+          You can re-subscribe any time via the newsletter form on the site.
+        {% endif %}
+      </p>
+    {% elif state == 'already' %}
+      <h1>{% if lang == 'fa' %}قبلاً لغو شده بود{% else %}Already unsubscribed{% endif %}</h1>
+      <p>
+        {% if lang == 'fa' %}عضویت <b>{{ sub.email }}</b> پیش‌تر لغو شده بود؛ چیزی برای شما ارسال نمی‌شود.{% else %}
+        The subscription for <b>{{ sub.email }}</b> was already cancelled — nothing is being sent.{% endif %}
+      </p>
+    {% else %}
+      <h1>{% if lang == 'fa' %}لینک معتبر نیست{% else %}Invalid link{% endif %}</h1>
+      <p>
+        {% if lang == 'fa' %}این لینک لغو عضویت معتبر نیست یا منقضی شده است.{% else %}
+        This unsubscribe link is invalid or has expired.{% endif %}
+      </p>
+    {% endif %}
+    <a class="btn-primary" href="/{{ lang }}/">
+      {% if lang == 'fa' %}بازگشت به صفحهٔ اصلی{% else %}Back to the homepage{% endif %}
+    </a>
+  </div>
+</div>
+{% endblock %}

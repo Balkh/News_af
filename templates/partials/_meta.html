@@ -1,0 +1,11 @@
+{% load news_extras %}
+<span class="meta {% if light %}meta-light{% endif %}">
+  <span class="meta-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="meta-ic" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+    <time datetime="{{ a.published_at|date:'c' }}" data-ts="{{ a.published_at|date:'c' }}">{{ a.published_at|rt:lang }}</time>
+  </span>
+  <span aria-hidden="true">·</span>
+  <span class="meta-item">{{ a.minutes|fd:lang }} {% if lang == 'fa' %}دقیقه مطالعه{% else %}min read{% endif %}</span>
+  <span aria-hidden="true">·</span>
+  <span class="meta-item">{% ffield a 'author' lang %}</span>
+</span>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}404 | Pamir Post{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <main class="notfound">
+    <span class="nf-num">404</span>
+    <h1>{% if lang == 'fa' %}صفحهٔ مورد نظر پیدا نشد{% else %}Page not found{% endif %}</h1>
+    <p class="muted">{% if lang == 'fa' %}شاید لینک تغییر کرده یا خبر از آرشیو خارج شده باشد.{% else %}The link may have changed or the story may have left the archive.{% endif %}</p>
+    <a class="btn-primary" href="{% url_for lang 'home' %}">{% if lang == 'fa' %}بازگشت به صفحهٔ اصلی{% else %}Back to homepage{% endif %}</a>
+  </main>
+</div>
+{% endblock %}

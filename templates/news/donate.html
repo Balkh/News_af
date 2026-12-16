@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% if lang == 'fa' %}حمایت از پامیر پست{% else %}Support Pamir Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--saffron)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}دونیشن{% else %}DONATION{% endif %}</p>
+    <h1>{% if lang == 'fa' %}در کنار خبر مستقل بایستید{% else %}Stand with independent news{% endif %}</h1>
+    <p class="cb-blurb">{% if lang == 'fa' %}پامیر پست بدون تبلیغات اجباری و با تکیه بر حمایت خوانندگان کار می‌کند؛ هر افغانی، گزارش بعدی را ممکن می‌سازد.{% else %}Pamir Post runs on reader support, not forced ads — every AFN makes the next story possible.{% endif %}</p>
+  </div>
+
+  <div class="donate-layout">
+    <div class="donate-form-col">
+      {% include 'partials/donate_box.html' %}
+    </div>
+
+    <aside class="donate-side">
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}اثر حمایت شما{% else %}Your impact{% endif %}</h3>
+        <div class="impact-row">
+          <div class="impact">
+            <b>{{ d_total|floatformat:"0"|fd:lang }}</b>
+            <span>{% if lang == 'fa' %}افغانی جمع‌آوری‌شده{% else %}AFN raised{% endif %}</span>
+          </div>
+          <div class="impact">
+            <b>{{ d_count|fd:lang }}</b>
+            <span>{% if lang == 'fa' %}حامی تا امروز{% else %}supporters so far{% endif %}</span>
+          </div>
+        </div>
+        <ul class="impact-list">
+          <li>{% if lang == 'fa' %}گزارش‌های میدانی از ولسوالی‌ها{% else %}Field reporting from the districts{% endif %}</li>
+          <li>{% if lang == 'fa' %}بخش خبر زنان و آموزش{% else %}Women & education desk{% endif %}</li>
+          <li>{% if lang == 'fa' %}ترجمهٔ دوزبانهٔ همهٔ خبرها{% else %}Bilingual translation of every story{% endif %}</li>
+          <li>{% if lang == 'fa' %}بدون دیوار پرداخت (paywall){% else %}No paywall, ever{% endif %}</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}حامیان اخیر{% else %}Recent supporters{% endif %}</h3>
+        <ul class="donor-list">
+          {% for d in d_recent %}
+          <li>
+            <span class="donor-name">
+              {% if d.anonymous %}{% if lang == 'fa' %}حامی ناشناس{% else %}Anonymous{% endif %}{% else %}{{ d.name|default:'حامی' }}{% endif %}
+            </span>
+            <span class="donor-amt">{{ d.amount|floatformat:"0"|fd:lang }} {% if lang == 'fa' %}افغانی{% else %}AFN{% endif %}</span>
+            {% if d.message %}<span class="donor-msg">{{ d.message }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% ffield a 'title' lang %} | Pamir Post{% endblock %}
+{% block desc %}{% ffield a 'excerpt' lang %}{% endblock %}
+
+{% block content %}
+<div class="progress-track"><div id="progress" class="progress-bar"></div></div>
+
+<div class="container page">
+
+  <nav class="breadcrumb">
+    <a href="{% url_for lang 'home' %}">{% if lang == 'fa' %}خانه{% else %}Home{% endif %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url_for lang 'category' a.category.slug %}">{{ a.category|cname:lang }}</a>
+  </nav>
+
+  <article class="article-shell fade-up">
+    <div class="article-hero">
+      {{ a|cover }}
+      <div class="hero-overlay"></div>
+      <div class="ah-content">
+        <div class="ah-chips">
+          <span class="chip" style="background:{{ a.category.color }}">{{ a.category|cname:lang }}</span>
+          {% if a.breaking %}<span class="chip chip-top">{% if lang == 'fa' %}خبر فوری{% else %}BREAKING{% endif %}</span>{% endif %}
+        </div>
+        <h1>{% ffield a 'title' lang %}</h1>
+      </div>
+    </div>
+
+    <div class="article-bar">
+      <div class="ab-left">
+        {% ffield a 'author' lang as author_name %}
+        <span class="a-avatar">{{ author_name|slice:':1' }}</span>
+        <b class="a-author">{{ author_name }}</b>
+        <span aria-hidden="true">·</span>
+        <time>{{ a.published_at|fld:lang }}</time>
+        <span aria-hidden="true">·</span>
+        <span>{{ a.minutes|fd:lang }} {% if lang == 'fa' %}دقیقه مطالعه{% else %}min read{% endif %}</span>
+        <span aria-hidden="true">·</span>
+        <span class="a-views">{{ a.views|kv:lang }}</span>
+      </div>
+      <div class="ab-right">
+        {% include 'partials/rating.html' %}
+      </div>
+    </div>
+
+    <div class="article-body-wrap">
+      <p class="lead">{% ffield a 'excerpt' lang %}</p>
+      <div class="article-body">
+        {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+      </div>
+
+      <div class="tag-row">
+        {% for t in a.tags.all %}
+        <a class="tagchip" href="{% url_for lang 'tag' t.slug %}"># {{ t|tname:lang }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="share-row">
+        <button type="button" class="pillbtn" data-copy>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-ic"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke-linecap="round"/></svg>
+          <span data-copy-label>{% if lang == 'fa' %}کپی لینک{% else %}Copy link{% endif %}</span>
+        </button>
+        <span class="hint">{% if lang == 'fa' %}#پامیر_پست #PamirPost{% else %}#PamirPost #پامیر_پست{% endif %}</span>
+      </div>
+    </div>
+  </article>
+
+  {% if related %}
+  <section class="mt-12">
+    <h2 class="rel-title">
+      <span class="rel-bar"></span>
+      {% if lang == 'fa' %}خبرهای مرتبط{% else %}Related stories{% endif %}
+    </h2>
+    <div class="grid g3">
+      {% for a in related %}{% include 'partials/_card.html' with a=a delay=forloop.counter0 %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% include 'partials/comments_block.html' with a=a comments=comments %}
+
+</div>
+{% endblock %}

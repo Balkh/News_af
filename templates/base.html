@@ -1,0 +1,34 @@
+{% load static news_extras %}<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% if lang == 'fa' %}پامیر پست | خبرگزاری دوزبانه{% else %}Pamir Post | Bilingual News{% endif %}{% endblock %}</title>
+<meta name="description" content="{% block desc %}{% if lang == 'fa' %}پامیر پست، پورتال خبری دوزبانه از دل افغانستان؛ سیاسی، اقتصادی، ورزشی، اجتماعی، زنان و بین‌المللی.{% else %}Pamir Post — a bilingual news portal from the heart of Afghanistan: politics, economy, sports, society, women and world.{% endif %}{% endblock %}">
+<link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+<link rel="preload" href="{% static 'fonts/Vazirmatn-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/Fraunces-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script>
+(function () {
+  try {
+    var m = document.cookie.match(/(?:^|; )pp-theme=(light|dark)/);
+    var pref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if ((m ? m[1] : pref) === 'dark') document.documentElement.classList.add('dark');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script src="{% static 'js/htmx.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body lang="{{ lang }}" dir="{{ dir }}"
+      hx-boost="true" hx-target="body" hx-swap="innerHTML"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% include 'partials/header.html' %}
+{% include 'partials/ticker.html' %}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+{% include 'partials/footer.html' %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin_brand.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}">
+      <span class="pp-mark">پ</span>
+      <span class="pp-brand">پامیر پست</span>
+      <span class="pp-badge">پنل مدیریت</span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block footer %}
+  {{ block.super }}
+  <script>
+    /* رشته‌های انگلیسی که فایل ترجمهٔ فارسیِ ادمین جنگو پوشش نمی‌دهد */
+    (function () {
+      var RULES = [
+        {re: /^- Select an option -$/, to: '— انتخاب کنید —'},
+        {re: /^Choose all (.+)$/, to: 'انتخاب همهٔ $1'},
+        {re: /^Choose selected (.+)$/, to: 'انتخاب موارد انتخاب‌شدهٔ $1'},
+        {re: /^Remove selected (.+)$/, to: 'حذف موارد انتخاب‌شدهٔ $1'},
+        {re: /^Remove all (.+)$/, to: 'حذف همهٔ $1'},
+        {re: /^Choose (.+) by selecting them and then select the "Choose" arrow button\.$/,
+         to: 'برای انتخاب «$1»، موارد را از کادر موجود انتخاب کنید و دکمهٔ فلش را بزنید.'},
+        {re: /^Remove (.+) by selecting them and then select the "Remove" arrow button\.$/,
+         to: 'برای حذف از «$1»، موارد را انتخاب کنید و دکمهٔ فلش را بزنید.'},
+        {re: /^Type into this box to filter down the list of (.+)$/,
+         to: 'برای غربال فهرست $1 در این کادر تایپ کنید.'},
+        {re: /^Run$/, to: 'اجرای انتخاب'},
+        {re: /^Today$/, to: 'امروز'},
+        {re: /^Now$/, to: 'هم‌اکنون'}
+      ];
+      function ppFa() {
+        document.querySelectorAll('select option, button, input[type="button"], input[type="submit"], a, p.help, p.helptext, div.help, label, input[title]').forEach(function (el) {
+          var text = el.tagName === 'INPUT' ? (el.title || '') : (el.textContent || '');
+          for (var i = 0; i < RULES.length; i++) {
+            if (RULES[i].re.test(text.trim())) {
+              var tr = text.trim().replace(RULES[i].re, RULES[i].to);
+              if (el.tagName === 'INPUT') { el.title = tr; if (el.type === 'text') el.placeholder = tr; }
+              else if (el.tagName === 'OPTION') el.textContent = tr;
+              else el.textContent = tr;
+              break;
+            }
+          }
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ppFa);
+      else ppFa();
+      window.addEventListener('load', ppFa);
+      setTimeout(ppFa, 700);
+    })();
+  </script>
+{% endblock %}
+

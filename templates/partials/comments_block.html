@@ -1,0 +1,60 @@
+{% load news_extras %}
+<section id="comments-block" class="comments">
+  <div class="comments-head">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ch-ic" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.5-2.5A8 8 0 1 1 21 12Z" stroke-linejoin="round"/></svg>
+      {% if lang == 'fa' %}نظرات خوانندگان{% else %}Reader comments{% endif %}
+      <span class="count-pill">{{ comments|length|fd:lang }}</span>
+    </h2>
+  </div>
+
+  {% if thanks %}
+  <div class="flash flash-ok">
+    {% if lang == 'fa' %}ممنون از نظرت! نظر شما با موفقیت ثبت شد.{% else %}Thanks! Your comment was posted.{% endif %}
+  </div>
+  {% endif %}
+  {% if error %}
+  <div class="flash flash-err">{{ error }}</div>
+  {% endif %}
+
+  {% if comments %}
+  <ol class="comment-list">
+    {% for c in comments %}
+    <li class="comment">
+      <span class="c-avatar">{{ c.name.0 }}</span>
+      <div class="c-main">
+        <div class="c-head">
+          <b class="c-name">{{ c.name }}</b>
+          <time class="c-time" data-ts="{{ c.created_at|date:'c' }}">{{ c.created_at|rt:lang }}</time>
+        </div>
+        <p class="c-body">{{ c.body }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{% if lang == 'fa' %}هنوز نظری ثبت نشده؛ اولین نفر باشید!{% else %}No comments yet — be the first!{% endif %}</p>
+  {% endif %}
+
+  <form class="comment-form" hx-post="/{{ lang }}/article/{{ a.slug }}/comment/"
+        hx-target="#comments-block" hx-swap="outerHTML">
+      {% csrf_token %}
+    <h3>{% if lang == 'fa' %}نظر خود را بنویسید{% else %}Leave a comment{% endif %}</h3>
+    <div class="cf-row">
+      <input type="text" name="name" required maxlength="80"
+             placeholder="{% if lang == 'fa' %}نام شما *{% else %}Your name *{% endif %}"
+             value="{{ form_data.name|default:'' }}">
+      <input type="email" name="email" maxlength="120"
+             placeholder="{% if lang == 'fa' %}ایمیل (اختیاری){% else %}Email (optional){% endif %}"
+             value="{{ form_data.email|default:'' }}">
+    </div>
+    <textarea name="body" rows="4" required
+              placeholder="{% if lang == 'fa' %}دیدگاه شما…{% else %}Your thoughts…{% endif %}">{{ form_data.body|default:'' }}</textarea>
+    <div class="cf-actions">
+      <button type="submit" class="btn-primary">
+        {% if lang == 'fa' %}ثبت نظر{% else %}Post comment{% endif %}
+      </button>
+      <span class="hint">{% if lang == 'fa' %}با htmx ارسال می‌شود — بدون رفرش صفحه.{% else %}Sent with htmx — no page reload.{% endif %}</span>
+    </div>
+  </form>
+</section>

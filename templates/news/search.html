@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% if q %}{{ q }}{% endif %} — {% if lang == 'fa' %}جستجو{% else %}Search{% endif %} | Pamir Post{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--lapis)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}جستجو{% else %}SEARCH{% endif %}</p>
+    <h1>{% if lang == 'fa' %}نتایج برای «{{ q }}»{% else %}Results for “{{ q }}”{% endif %}</h1>
+    <p class="cb-count">{% if lang == 'fa' %}{{ total|fd:lang }} خبر پیدا شد{% else %}{{ total }} stories found{% endif %}</p>
+  </div>
+
+  {% if results %}
+  <div class="grid g3">
+    {% for a in results %}{% include 'partials/_card.html' with a=a delay=forloop.counter0 %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="muted big-muted">{% if lang == 'fa' %}چیزی پیدا نشد؛ عبارت دیگری را امتحان کنید.{% else %}Nothing found — try another phrase.{% endif %}</p>
+  {% endif %}
+
+</div>
+{% endblock %}

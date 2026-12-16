@@ -1,0 +1,82 @@
+{% load news_extras %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f7f4ed;font-family:Tahoma,'Segoe UI',Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f4ed;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" dir="{{ dir }}" style="max-width:640px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(24,43,110,.14);">
+
+  <!-- header -->
+  <tr><td style="background:#182b6e;padding:26px 30px;" align="{{ align }}">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td align="{{ align }}">
+        <div style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:.3px;">پامیر پست{% if lang == 'en' %} · Pamir Post{% endif %}</div>
+        <div style="font-size:11px;color:#8da0ff;margin-top:6px;letter-spacing:2px;">AFGHANISTAN · WORLD</div>
+      </td>
+      <td align="{{ align_opp }}">
+        <div style="display:inline-block;background:#c97f1e;color:#20160a;font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px;">
+          {% if lang == 'fa' %}گزیدهٔ خبری هر صبح{% else %}Morning Digest{% endif %}
+        </div>
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <!-- date strip -->
+  <tr><td style="background:#2a3d9b;padding:12px 30px;color:#ffffff;font-size:13px;font-weight:700;" align="{{ align }}">
+    {% if lang == 'fa' %}گزیدهٔ مهم‌ترین خبرهای امروز — {{ today_fa }}{% else %}Today's top stories — {{ today_en }}{% endif %}
+  </td></tr>
+
+  <!-- articles -->
+  <tr><td style="padding:10px 30px 4px 30px;">
+    {% for a in articles %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1px solid #e4ddcc;border-radius:14px;">
+      <tr>
+        <td style="padding:16px 18px;">
+          <div style="margin-bottom:8px;">
+            <span style="display:inline-block;background:#efeadd;color:#182b6e;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;">{{ a.category_label }}</span>
+            {% if a.breaking %}<span style="display:inline-block;background:#c2385a;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-inline-start:6px;">{% if lang == 'fa' %}فوری{% else %}URGENT{% endif %}</span>{% endif %}
+          </div>
+          <div style="font-size:17px;font-weight:800;line-height:1.65;color:#1b2144;">
+            <a href="{{ site_url }}/{{ lang }}/article/{{ a.slug }}/" style="color:#1b2144;text-decoration:none;">{{ a.title }}</a>
+          </div>
+          <div style="font-size:13.5px;line-height:1.9;color:#6c7189;margin-top:8px;">{{ a.lead }}</div>
+          <div style="margin-top:12px;">
+            <a href="{{ site_url }}/{{ lang }}/article/{{ a.slug }}/" style="display:inline-block;background:#182b6e;color:#ffffff;font-size:12.5px;font-weight:800;padding:9px 18px;border-radius:999px;text-decoration:none;">
+              {% if lang == 'fa' %}ادامهٔ خبر{% else %}Read the story{% endif %} →
+            </a>
+          </div>
+        </td>
+      </tr>
+    </table>
+    {% endfor %}
+  </td></tr>
+
+  <!-- cta -->
+  <tr><td style="padding:24px 30px 6px 30px;" align="center">
+    <a href="{{ site_url }}/{{ lang }}/" style="display:inline-block;background:#c97f1e;color:#20160a;font-size:13px;font-weight:800;padding:11px 26px;border-radius:999px;text-decoration:none;">
+      {% if lang == 'fa' %}دیدن همهٔ اخبار در پامیر پست{% else %}See all stories on Pamir Post{% endif %}
+    </a>
+  </td></tr>
+
+  <!-- footer -->
+  <tr><td style="padding:22px 30px 26px 30px;">
+    <div style="border-top:1px solid #e4ddcc;padding-top:16px;font-size:11.5px;line-height:1.9;color:#9aa0be;" align="center">
+      {% if lang == 'fa' %}
+        این ایمیل را به این دلیل می‌گیرید که در خبرنامهٔ پامیر پست عضو شده‌اید.<br>
+        خبرگزاری دوزبانهٔ پامیر پست — از دل افغانستان، برای جهان.
+      {% else %}
+        You are receiving this because you subscribed to the Pamir Post newsletter.<br>
+        Pamir Post — a bilingual news agency from the heart of Afghanistan.
+      {% endif %}
+      <br><br>
+      <a href="{{ site_url }}/{{ lang }}/newsletter/unsubscribe/{{ token }}/" style="color:#c2385a;text-decoration:underline;">
+        {% if lang == 'fa' %}لغو عضویت از خبرنامه{% else %}Unsubscribe{% endif %}
+      </a>
+    </div>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

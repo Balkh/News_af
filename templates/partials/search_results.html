@@ -1,0 +1,20 @@
+{% load news_extras %}
+{% if q %}
+  {% if results %}
+  <ol class="so-list">
+    {% for a in results %}
+    <li>
+      <a href="/{{ lang }}/article/{{ a.slug }}/">
+        <span class="chip so-chip" style="background:{{ a.category.color }}">{{ a.category|cname:lang }}</span>
+        <span class="so-title">{% ffield a 'title' lang %}</span>
+        <time class="so-time" data-ts="{{ a.published_at|date:'c' }}">{{ a.published_at|rt:lang }}</time>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{% if lang == 'fa' %}چیزی برای «{{ q }}» پیدا نشد.{% else %}Nothing found for “{{ q }}”.{% endif %}</p>
+  {% endif %}
+{% else %}
+  <p class="muted">{% if lang == 'fa' %}چیزی بنویسید تا در آرشیو جستجو کنیم…{% else %}Type to search the archive…{% endif %}</p>
+{% endif %}

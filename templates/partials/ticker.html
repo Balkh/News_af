@@ -1,0 +1,20 @@
+{% load news_extras %}
+<div class="ticker-wrap">
+  <div class="ticker-label">
+    <span class="pulse-dot"></span>
+    {% if lang == 'fa' %}خبر فوری{% else %}BREAKING{% endif %}
+  </div>
+  <div class="ticker-view" dir="ltr">
+    <div class="ticker-track">
+      {% for copy in '01' %}
+      <div class="ticker-group" {% if copy == '1' %}aria-hidden="true"{% endif %}>
+        {% for a in ticker_items %}
+        <a class="ticker-item" href="/{{ lang }}/article/{{ a.slug }}/" dir="{{ dir }}">
+          <span class="tdot"></span>{% ffield a 'title' lang %}
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

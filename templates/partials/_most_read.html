@@ -1,0 +1,20 @@
+{% load news_extras %}
+<div class="mostread">
+  <h3 class="box-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--saffron)" stroke-width="2" class="bt-ic" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.8 22l8.7-11.5H12L13 2Z" stroke-linejoin="round"/></svg>
+    {% if lang == 'fa' %}پربیننده‌ترین‌ها{% else %}Most read{% endif %}
+  </h3>
+  <ol class="mr-list">
+    {% for a in items %}
+    <li>
+      <a href="/{{ lang }}/article/{{ a.slug }}/">
+        <span class="mr-num">{{ forloop.counter|fd:lang }}</span>
+        <span class="mr-text">
+          <span class="mr-title">{% ffield a 'title' lang %}</span>
+          <span class="mr-views">{{ a.views|kv:lang }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</div>

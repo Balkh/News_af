@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{{ tag|tname:lang }} | {% if lang == 'fa' %}پامیر پست{% else %}Pamir Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--saffron)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}موضوع{% else %}TOPIC{% endif %}</p>
+    <h1># {{ tag|tname:lang }}</h1>
+    <p class="cb-count">{% if lang == 'fa' %}{{ total|fd:lang }} خبر با این موضوع{% else %}{{ total }} stories on this topic{% endif %}</p>
+  </div>
+
+  <div class="grid g3">
+    {% for a in items %}
+      {% include 'partials/_card.html' with a=a delay=forloop.counter0 %}
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load news_extras %}
+<div id="rating-box" class="rating-box">
+  {% if lang == 'fa' %}<span class="rb-label">به این خبر امتیاز بده:</span>{% else %}<span class="rb-label">Rate this story:</span>{% endif %}
+
+  {% if my_stars %}
+  <span class="stars stars-readonly" aria-label="{{ my_stars }}/5">
+    {% for i in '12345' %}
+    <svg class="star {% if forloop.counter <= my_stars %}filled{% endif %}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8L12 2.5Z"/></svg>
+    {% endfor %}
+  </span>
+  {% if just_rated %}
+  <span class="rb-thanks">{% if lang == 'fa' %}ممنون از رأی‌ات!{% else %}Thanks for voting!{% endif %}</span>
+  {% endif %}
+  {% else %}
+  <span class="stars">
+    {% for i in '12345' %}
+    <button type="button" class="star-btn" title="{{ i }}"
+            hx-post="/{{ lang }}/article/{{ a.slug }}/rate/"
+            hx-vals='{"stars": {{ i }}}'
+            hx-target="#rating-box" hx-swap="outerHTML">
+      <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8L12 2.5Z"/></svg>
+    </button>
+    {% endfor %}
+  </span>
+  {% endif %}
+
+  <span class="rb-avg">
+    {% if lang == 'fa' %}میانگین {{ r_avg_int|fd:lang }} از {{ 5|fd:lang }} · {{ r_count|fd:lang }} رأی{% else %}{{ r_avg|floatformat }} / 5 · {{ r_count }} votes{% endif %}
+  </span>
+</div>

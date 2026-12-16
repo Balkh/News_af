@@ -1,0 +1,65 @@
+{% load news_extras %}
+<div id="donate-box" class="donate-box">
+  {% if state == 'ok' and given %}
+  <div class="donate-thanks">
+    <span class="dt-heart">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10-9.3C.6 8.9 2.4 5 6.1 5c2.1 0 3.6 1.1 4.4 2.6h3C14.3 6.1 15.8 5 17.9 5c3.7 0 5.5 3.9 4.1 6.7C19.5 16.3 12 21 12 21Z"/></svg>
+    </span>
+    <h3>{% if lang == 'fa' %}سپاس از حمایت شما!{% else %}Thank you for your support!{% endif %}</h3>
+    <p>
+      {% if lang == 'fa' %}هم‌راهی {{ given|fd:lang }} افغانی شما ثبت شد.{% else %}Your {{ given }} AFN contribution is recorded.{% endif %}
+      {% if lang == 'fa' %}شما supporter شمارهٔ {{ d_count|fd:lang }} پامیر پست هستید.{% else %}You are supporter #{{ d_count }} of Pamir Post.{% endif %}
+    </p>
+    <button type="button" class="btn-primary"
+            hx-get="/{{ lang }}/donate/form/" hx-target="#donate-box" hx-swap="outerHTML">
+      {% if lang == 'fa' %}حمایت دوباره{% else %}Give again{% endif %}
+    </button>
+  </div>
+  {% else %}
+  <h3 class="db-title">{% if lang == 'fa' %}به خبرنگاری مستقل پامیر پست کمک کنید{% else %}Support independent reporting at Pamir Post{% endif %}</h3>
+  {% if state == 'error' %}<div class="flash flash-err">{{ msg }}</div>{% endif %}
+  <form class="donate-form" hx-post="/{{ lang }}/donate/give/" hx-target="#donate-box" hx-swap="outerHTML">
+    {% csrf_token %}
+    <div class="df-row">
+      <input type="text" name="name" maxlength="100"
+             placeholder="{% if lang == 'fa' %}نام شما (اختیاری){% else %}Your name (optional){% endif %}">
+      <input type="email" name="email" maxlength="120"
+             placeholder="{% if lang == 'fa' %}ایمیل (اختیاری){% else %}Email (optional){% endif %}">
+    </div>
+
+    <div class="df-amounts">
+      <button type="button" class="amount-chip" data-amount="100">۱۰۰</button>
+      <button type="button" class="amount-chip" data-amount="250">۲۵۰</button>
+      <button type="button" class="amount-chip is-on" data-amount="500">۵۰۰</button>
+      <button type="button" class="amount-chip" data-amount="1000">۱٬۰۰۰</button>
+      <button type="button" class="amount-chip" data-amount="2500">۲٬۵۰۰</button>
+      <button type="button" class="amount-chip" data-amount="5000">۵٬۰۰۰</button>
+      <span class="df-cur">{% if lang == 'fa' %}افغانی{% else %}AFN{% endif %}</span>
+    </div>
+
+    <div class="df-custom">
+      <label>
+        {% if lang == 'fa' %}مبلغ دلخواه:{% else %}Custom amount:{% endif %}
+        <input type="number" name="amount" id="amount-input" min="1" step="1" value="500" required>
+      </label>
+      <label class="df-anon">
+        <input type="checkbox" name="anonymous" value="1">
+        {% if lang == 'fa' %}حمایت ناشناس{% else %}Give anonymously{% endif %}
+      </label>
+    </div>
+
+    <textarea name="message" rows="2" maxlength="500"
+              placeholder="{% if lang == 'fa' %}پیام شما به تیم پامیر پست…{% else %}A message to the Pamir Post team…{% endif %}"></textarea>
+
+    <div class="cf-actions">
+      <button type="submit" class="btn-primary btn-donate">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="btn-ic"><path d="M12 21s-7.5-4.7-10-9.3C.6 8.9 2.4 5 6.1 5c2.1 0 3.6 1.1 4.4 2.6h3C14.3 6.1 15.8 5 17.9 5c3.7 0 5.5 3.9 4.1 6.7C19.5 16.3 12 21 12 21Z"/></svg>
+        {% if lang == 'fa' %}ثبت حمایت{% else %}Give support{% endif %}
+      </button>
+      <span class="hint">
+        {% if lang == 'fa' %}پرداخت واقعی به‌زودی فعال می‌شود؛ فعلاً نمونهٔ نمایشی است.{% else %}Real payment gateway coming soon — demo for now.{% endif %}
+      </span>
+    </div>
+  </form>
+  {% endif %}
+</div>

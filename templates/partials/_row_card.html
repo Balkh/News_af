@@ -1,0 +1,12 @@
+{% load news_extras %}
+<a class="rowcard fade-up" href="/{{ lang }}/article/{{ a.slug }}/" {% if delay %}style="animation-delay:{{ delay }}ms"{% endif %}>
+  <div class="rowcard-cover">
+    {{ a|cover }}
+    <span class="chip on-cover" style="background:{{ a.category.color }}">{{ a.category|cname:lang }}</span>
+  </div>
+  <div class="rowcard-body">
+    <h3 class="rowcard-title">{% ffield a 'title' lang %}</h3>
+    <p class="rowcard-excerpt">{% ffield a 'excerpt' lang %}</p>
+    <div class="rowcard-meta">{% include 'partials/_meta.html' with a=a %}</div>
+  </div>
+</a>

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block content %}
+<div class="container page">
+
+  {% include 'partials/hero_slider.html' with slider=slider %}
+
+  <section class="mt-12">
+    {% url_for lang 'latest' as latest_url %}
+    {% if lang == 'fa' %}
+      {% include 'partials/_section_header.html' with title='آخرین اخبار' color='var(--lapis)' href=latest_url %}
+    {% else %}
+      {% include 'partials/_section_header.html' with title='Latest News' color='var(--lapis)' href=latest_url %}
+    {% endif %}
+    <div class="grid g3">
+      {% for a in latest %}{% include 'partials/_card.html' with a=a delay=forloop.counter0 %}{% endfor %}
+    </div>
+  </section>
+
+  {% include 'partials/_divider.html' %}
+
+  <div class="layout-main">
+    <div class="main-col">
+      {% for s in sections %}
+      <section class="mt-10">
+        {% url_for lang 'category' s.cat.slug as cat_url %}
+        {% include 'partials/_section_header.html' with title=s.cat|cname:lang color=s.cat.color href=cat_url %}
+        <div class="grid g3">
+          {% for a in s.items %}{% include 'partials/_card.html' with a=a delay=forloop.counter0 %}{% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+
+      <section class="mt-10">
+        {% url_for lang 'category' 'afghanistan' as afg_url %}
+        {% if lang == 'fa' %}
+          {% include 'partials/_section_header.html' with title='افغانستان' color='#2A3D9B' href=afg_url %}
+        {% else %}
+          {% include 'partials/_section_header.html' with title='Afghanistan' color='#2A3D9B' href=afg_url %}
+        {% endif %}
+        <div class="grid g2">
+          {% for a in afghan_items %}{% include 'partials/_row_card.html' with a=a delay=forloop.counter0 %}{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      {% include 'partials/_most_read.html' with items=most_read %}
+
+      <div class="donate-cta">
+        <svg viewBox="0 0 24 24" class="dc-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+        <h3>{% if lang == 'fa' %}از خبر مستقل حمایت کنید{% else %}Back independent journalism{% endif %}</h3>
+        <p>{% if lang == 'fa' %}تا امروز {{ d_count|fd:lang }} حامی، {{ d_total|floatformat:"0"|fd:lang }} افغانی برای خبرگیری آزادانه کمک کرده‌اند.{% else %}{{ d_count }} supporters have given {{ d_total|floatformat:"0" }} AFN so far to keep reporting free.{% endif %}</p>
+        {% url_for lang 'donate' as donate_url %}
+        <a class="btn-primary" href="{{ donate_url }}">{% if lang == 'fa' %}دونیشن به پامیر پست{% else %}Donate to Pamir Post{% endif %}</a>
+      </div>
+
+      <div class="lang-cta">
+        <h3>{% if lang == 'fa' %}دوزبانه، بی‌مرز{% else %}Two languages, no borders{% endif %}</h3>
+        <p>{% if lang == 'fa' %}هر خبر را با یک کلیک به انگلیسی هم بخوانید؛ دکمهٔ «English» بالای صفحه را بزنید.{% else %}Read every story in Persian too — just tap the «فارسی» button at the top of the page.{% endif %}</p>
+      </div>
+
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}موضوعات داغ{% else %}Hot topics{% endif %}</h3>
+        <div class="tag-cloud">
+          {% for t in tags %}
+          <a class="tagchip" href="{% url_for lang 'tag' t.slug %}">{{ t|tname:lang }} <b>{{ t.n|fd:lang }}</b></a>
+          {% endfor %}
+        </div>
+        <p class="box-note">{% if lang == 'fa' %}آرشیو: {{ archive_count|fd:lang }} خبر دوزبانه در {{ nav_categories|length|fd:lang }} بخش{% else %}Archive: {{ archive_count }} bilingual stories across {{ nav_categories|length }} sections{% endif %}</p>
+      </div>
+    </aside>
+  </div>
+
+</div>
+{% endblock %}

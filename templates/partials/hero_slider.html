@@ -1,0 +1,40 @@
+{% load news_extras %}
+<section class="hero-slider" id="hero-slider" aria-roledescription="carousel" dir="{{ dir }}">
+  <div class="hs-stage">
+    {% for a in slider %}
+    <article class="hs-slide {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.counter0 }}">
+      <a class="hs-link" href="/{{ lang }}/article/{{ a.slug }}/" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+        <span class="hs-cover">{{ a|cover }}</span>
+        <span class="hero-overlay"></span>
+        <span class="hs-content">
+          <span class="hs-chips">
+            <span class="chip" style="background:{{ a.category.color }}">{{ a.category|cname:lang }}</span>
+            <span class="chip chip-top">{% if lang == 'fa' %}خبر اصلی{% else %}TOP STORY{% endif %}</span>
+          </span>
+          <span class="hs-title">{% ffield a 'title' lang %}</span>
+          <span class="hs-excerpt">{% ffield a 'excerpt' lang %}</span>
+          <span class="hs-meta">{% include 'partials/_meta.html' with a=a light=1 %}</span>
+        </span>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="hs-arrow hs-prev" aria-label="{% if lang == 'fa' %}قبلی{% else %}Previous{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button type="button" class="hs-arrow hs-next" aria-label="{% if lang == 'fa' %}بعدی{% else %}Next{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="hs-footer">
+    <div class="hs-dots">
+      {% for a in slider %}
+      <button type="button" class="hs-dot {% if forloop.first %}is-on{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="slide {{ forloop.counter }}"></button>
+      {% endfor %}
+    </div>
+    <span class="hs-counter"><b class="hs-cur">{{ 1|fd:lang }}</b><i>/</i><span>{{ slider|length|fd:lang }}</span></span>
+  </div>
+
+  <div class="hs-progress"><span class="hs-bar"></span></div>
+</section>

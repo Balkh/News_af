@@ -1,0 +1,38 @@
+{% comment %} صف مدیریت نظرها — به‌صورت کامل با هر تغییر دوباره جاوااسکریپت‌گذاری می‌شود {% endcomment %}
+<div id="pp-queue">
+  <table class="ppd-table ppd-queue">
+    <tbody>
+      {% for c in queue %}
+        <tr class="{% if not c.approved %}is-pending{% endif %}">
+          <td class="ppd-q-who">
+            <b>{{ c.name }}</b>
+            <span>{{ c.when_fa }}</span>
+          </td>
+          <td class="ppd-q-body">
+            {{ c.body }}
+            <em>دربارهٔ: {{ c.article }}</em>
+          </td>
+          <td class="ppd-q-state">
+            {% if c.approved %}
+              <span class="ppd-chip ok">تأییدشده</span>
+            {% else %}
+              <span class="ppd-chip warn">پنهان</span>
+            {% endif %}
+          </td>
+          <td class="ppd-q-actions">
+            <button class="ppd-btn tiny ok"
+                    hx-post="{% url 'admin:comment_moderate' c.id %}"
+                    hx-vals='{"action": "approve"}'
+                    hx-target="#pp-queue" hx-swap="outerHTML">تأیید</button>
+            <button class="ppd-btn tiny warn"
+                    hx-post="{% url 'admin:comment_moderate' c.id %}"
+                    hx-vals='{"action": "hide"}'
+                    hx-target="#pp-queue" hx-swap="outerHTML">پنهان</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td class="ppd-empty">هنوز نظری ثبت نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

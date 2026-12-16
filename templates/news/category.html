@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{{ cat|cname:lang }} | {% if lang == 'fa' %}پامیر پست{% else %}Pamir Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:{{ cat.color }}">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}بخش خبری{% else %}NEWS SECTION{% endif %}</p>
+    <h1>{{ cat|cname:lang }}</h1>
+    <p class="cb-blurb">{% if lang == 'fa' %}{{ cat.blurb_fa }}{% else %}{{ cat.blurb_en }}{% endif %}</p>
+    <p class="cb-count">{% if lang == 'fa' %}{{ total|fd:lang }} خبر در این بخش{% else %}{{ total }} stories in this section{% endif %}</p>
+  </div>
+
+  {% if items %}
+  <div class="grid g3" id="cat-grid">
+    {% for a in items %}
+      {% include 'partials/_card.html' with a=a delay=forloop.counter0 %}
+    {% endfor %}
+    {% if has_next %}
+    <div class="loadmore-slot" id="loadmore">
+      <button type="button" class="btn-loadmore"
+              hx-get="{{ base_url }}?page={{ next_page }}"
+              hx-target="#loadmore" hx-swap="outerHTML">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lm-ic"><path d="M12 5v14m0 0 6-6m-6 6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {% if lang == 'fa' %}بارگذاری خبرهای بیشتر{% else %}Load more stories{% endif %}
+      </button>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted big-muted">{% if lang == 'fa' %}فعلاً خبری در این بخش منتشر نشده است.{% else %}No stories in this section yet.{% endif %}</p>
+  {% endif %}
+
+  {% include 'partials/_divider.html' %}
+
+  <div class="other-cats">
+    <span>{% if lang == 'fa' %}بخش‌های دیگر:{% else %}Other sections:{% endif %}</span>
+    {% for c in nav_categories %}
+      {% if c.slug != cat.slug %}
+      <a class="catchip" href="/{{ lang }}/category/{{ c.slug }}/"><span class="dot" style="background:{{ c.color }}"></span>{{ c|cname:lang }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

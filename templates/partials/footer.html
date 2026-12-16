@@ -1,0 +1,61 @@
+{% load news_extras %}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col">
+      <a class="logo" href="/{{ lang }}/">
+        <span class="logo-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="22.5" cy="9" r="4.2" class="logo-sun"></circle>
+            <path d="M2 27 L11 12 L16.5 21.5 L21 14 L30 27 Z" class="logo-mountain"></path>
+            <path d="M2 27 L11 12 L14.5 18 L9 27 Z" class="logo-shade"></path>
+          </svg>
+        </span>
+        <span class="logo-text">
+          <span class="logo-name">{% if lang == 'fa' %}پامیر پست{% else %}Pamir Post{% endif %}</span>
+          <span class="logo-sub">{% if lang == 'fa' %}AFGHANISTAN · WORLD{% else %}افغانستان · جهان{% endif %}</span>
+        </span>
+      </a>
+      <p class="footer-about">
+        {% if lang == 'fa' %}
+        پامیر پست، پورتال خبری دوزبانه از دل کوه‌های افغانستان؛ پوشش خبرهای سیاسی، اقتصادی، ورزشی، اجتماعی، زنان، داخلی و بین‌المللی به دو زبان فارسی و انگلیسی.
+        {% else %}
+        Pamir Post is a bilingual news portal from the heart of Afghanistan's mountains, covering politics, economy, sports, society, women, domestic and international news in Persian and English.
+        {% endif %}
+      </p>
+      <div class="socials">
+        {% for s in 'Xfin' %}<span class="social" title="{{ s }}">{{ s }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h3>{% if lang == 'fa' %}بخش‌های خبری{% else %}News sections{% endif %}</h3>
+      <ul class="footer-cats">
+        {% for c in nav_categories %}
+        <li><a href="/{{ lang }}/category/{{ c.slug }}/"><span class="dot" style="background:{{ c.color }}"></span>{{ c|cname:lang }}</a></li>
+        {% endfor %}
+        <li><a href="/{{ lang }}/donate/"><span class="dot" style="background:var(--saffron)"></span>{% if lang == 'fa' %}حمایت از پامیر پست{% else %}Support Pamir Post{% endif %}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>{% if lang == 'fa' %}خبرنامهٔ پامیر{% else %}Pamir Newsletter{% endif %}</h3>
+      <p class="footer-about">
+        {% if lang == 'fa' %}هر صبح، گزیدهٔ مهم‌ترین خبرها را در ایمیل خود دریافت کنید.{% else %}Get a hand-picked digest of the top stories every morning.{% endif %}
+      </p>
+      {% include 'partials/nl_form.html' %}
+      <p class="demo-note">
+        {% if lang == 'fa' %}این وب‌سایت یک نمونهٔ نمایشی است؛ اخبار به‌صورت نمونه نوشته شده‌اند.{% else %}This website is a demo; articles are sample content.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-in">
+      <span>© {% year_now %} {% if lang == 'fa' %}پامیر پست — Pamir Post{% else %}Pamir Post — پامیر پست{% endif %}</span>
+      <span class="made-with">
+        <svg viewBox="0 0 24 24" class="motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+        {% if lang == 'fa' %}ساخته‌شده در قلب هندوکش{% else %}Made in the heart of the Hindu Kush{% endif %}
+      </span>
+    </div>
+  </div>
+</footer>

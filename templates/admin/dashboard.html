@@ -1,0 +1,225 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+
+{% block content %}
+<div class="ppd">
+
+  <!-- سربرگ خوش‌آمد و اقدام‌های سریع -->
+  <div class="ppd-hero">
+    <div class="ppd-hero-text">
+      <h2>داشبورد پامیر پست</h2>
+      <p>{{ today_fa }}</p>
+    </div>
+    <div class="ppd-hero-actions">
+      <a class="ppd-btn primary" href="{% url 'admin:news_article_add' %}">+ خبر جدید</a>
+      <button class="ppd-btn saffron" hx-post="{% url 'admin:digest_send' %}"
+              hx-target="#pp-digest-result" hx-swap="innerHTML"
+              hx-indicator="#pp-digest-spin">
+        ارسال فوری خبرنامه
+        <span id="pp-digest-spin" class="ppd-spin htmx-indicator" aria-hidden="true"></span>
+      </button>
+      <a class="ppd-btn ghost" href="/fa/newsletter/preview/" target="_blank">پیش‌نمایش خبرنامه</a>
+      <a class="ppd-btn ghost" href="/" target="_blank">مشاهدهٔ سایت</a>
+    </div>
+  </div>
+  <div id="pp-digest-result" class="ppd-result-slot"></div>
+
+  <!-- کارت‌های شاخص کلیدی -->
+  <div class="ppd-kpis">
+    {% for k in kpis %}
+      <div class="ppd-kpi tone-{{ k.tone }}">
+        {% if k.link %}<a class="ppd-kpi-link" href="{% url k.link %}"></a>{% endif %}
+        <b>{{ k.value }}</b>
+        <span class="ppd-kpi-label">{{ k.label }}</span>
+        <span class="ppd-kpi-hint">{{ k.hint }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- نمودارها -->
+  <div class="ppd-grid-3">
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>خبرهای منتشرشده — ۱۴ روز اخیر</h3>
+        <span class="ppd-card-sum">مجموع: {{ articles_chart.total_fa }}</span>
+      </div>
+      {% if articles_chart.has_data %}
+        <div class="ppd-chart" dir="ltr">
+          {% for c in articles_chart.cols %}
+            <div class="ppd-col{% if c.is_today %} today{% endif %}">
+              <span class="ppd-col-n">{{ c.n_fa }}</span>
+              <div class="ppd-col-track"><div class="ppd-col-bar" style="height: {{ c.h }}%; background: {{ articles_chart.color }};"></div></div>
+              <span class="ppd-col-l">{{ c.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="ppd-empty">در این بازه خبری منتشر نشده است.</p>
+      {% endif %}
+    </div>
+
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>نظرها — ۱۴ روز اخیر</h3>
+        <span class="ppd-card-sum">مجموع: {{ comments_chart.total_fa }}</span>
+      </div>
+      {% if comments_chart.has_data %}
+        <div class="ppd-chart" dir="ltr">
+          {% for c in comments_chart.cols %}
+            <div class="ppd-col{% if c.is_today %} today{% endif %}">
+              <span class="ppd-col-n">{{ c.n_fa }}</span>
+              <div class="ppd-col-track"><div class="ppd-col-bar" style="height: {{ c.h }}%; background: {{ comments_chart.color }};"></div></div>
+              <span class="ppd-col-l">{{ c.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="ppd-empty">در این بازه نظری ثبت نشده است.</p>
+      {% endif %}
+    </div>
+
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>روند بازدید روزانه</h3>
+        <span class="ppd-card-sum">اوج: {{ views_chart.max_fa }}</span>
+      </div>
+      {% if views_chart.has_data %}
+        <div class="ppd-chart" dir="ltr">
+          {% for c in views_chart.cols %}
+            <div class="ppd-col{% if c.is_today %} today{% endif %}">
+              <span class="ppd-col-n">{{ c.n_fa }}</span>
+              <div class="ppd-col-track"><div class="ppd-col-bar" style="height: {{ c.h }}%; background: {{ views_chart.color }};"></div></div>
+              <span class="ppd-col-l">{{ c.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="ppd-note">شمارش دقیق بازدید روزانه از امروز آغاز شده است و هر روز کامل‌تر می‌شود.</p>
+      {% else %}
+        <p class="ppd-empty">بازدیدِ امروز هنوز ثبت نشده — با باز کردن یک خبر در سایت، نخستین ستون همین امروز ساخته می‌شود.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- دسته‌بندی‌ها و برترین خبرها -->
+  <div class="ppd-grid-2">
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>بازدید به تفکیک دسته‌بندی</h3>
+        <span class="ppd-card-sum">کل: {{ views_total_fa }}</span>
+      </div>
+      <div class="ppd-hbars">
+        {% for r in cat_bars %}
+          <div class="ppd-hbar-row">
+            <span class="ppd-hbar-name">{{ r.name }} <small>{{ r.n_fa }} خبر</small></span>
+            <div class="ppd-hbar-track"><div class="ppd-hbar-fill" style="width: {{ r.pct }}%; background: {{ r.color }};"></div></div>
+            <span class="ppd-hbar-val">{{ r.views_fa }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>پربازدیدترین خبرها</h3>
+        <a class="ppd-more" href="{% url 'admin:news_article_changelist' %}">همهٔ خبرها ←</a>
+      </div>
+      <table class="ppd-table">
+        <thead><tr><th>عنوان</th><th>دسته</th><th>بازدید</th><th>امتیاز</th></tr></thead>
+        <tbody>
+          {% for a in top_articles %}
+            <tr>
+              <td class="ppd-td-title"><b>{{ a.title }}</b><span>{{ a.date_fa }}</span></td>
+              <td><span class="ppd-chip plain" style="border-color: {{ a.cat_color }}; color: {{ a.cat_color }};">{{ a.cat }}</span></td>
+              <td class="ppd-num">{{ a.views_fa }}</td>
+              <td class="ppd-num">{{ a.stars_fa }} ★</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- صف مدیریت نظرها -->
+  <div class="ppd-card">
+    <div class="ppd-card-head">
+      <h3>صف مدیریت نظرها</h3>
+      <a class="ppd-more" href="{% url 'admin:news_comment_changelist' %}">همهٔ نظرها ←</a>
+    </div>
+    {% include "admin/_queue.html" %}
+    <p class="ppd-note">تأیید یا پنهان‌کردن با یک کلیک و بدون رفرش صفحه انجام می‌شود.</p>
+  </div>
+
+  <!-- آخرین رویدادها -->
+  <div class="ppd-grid-2">
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>آخرین حمایت‌ها</h3>
+        <a class="ppd-more" href="{% url 'admin:news_donation_changelist' %}">همه ←</a>
+      </div>
+      <table class="ppd-table">
+        <tbody>
+          {% for d in activity.donations %}
+            <tr>
+              <td><b>{{ d.name }}</b>{% if d.anon %} <span class="ppd-chip plain">ناشناس</span>{% endif %}<span>{{ d.when_fa }}</span></td>
+              <td class="ppd-num ppd-money">{{ d.amount_fa }}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="ppd-empty">هنوز حامیی ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>آخرین مشترکان خبرنامه</h3>
+        <a class="ppd-more" href="{% url 'admin:news_subscriber_changelist' %}">همه ←</a>
+      </div>
+      <table class="ppd-table">
+        <tbody>
+          {% for s in activity.subscribers %}
+            <tr>
+              <td><b dir="ltr">{{ s.email }}</b><span>{{ s.lang }} · {{ s.when_fa }}</span></td>
+              <td>{% if s.active %}<span class="ppd-chip ok">فعال</span>{% else %}<span class="ppd-chip warn">لغوشده</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="ppd-empty">هنوز مشتری ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- دسترسی سریع به بخش‌ها -->
+  <div class="ppd-card">
+    <div class="ppd-card-head"><h3>دسترسی سریع</h3></div>
+    <div class="ppd-quicklinks">
+      <a href="{% url 'admin:news_article_changelist' %}">مدیریت خبرها</a>
+      <a href="{% url 'admin:news_category_changelist' %}">دسته‌بندی‌ها</a>
+      <a href="{% url 'admin:news_tag_changelist' %}">برچسب‌ها</a>
+      <a href="{% url 'admin:news_comment_changelist' %}">نظرها</a>
+      <a href="{% url 'admin:news_rating_changelist' %}">امتیازها</a>
+      <a href="{% url 'admin:news_subscriber_changelist' %}">مشترکان خبرنامه</a>
+      <a href="{% url 'admin:news_donation_changelist' %}">حمایت‌های مالی</a>
+      <a href="{% url 'admin:news_dailymetric_changelist' %}">آمار روزانهٔ بازدید</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block footer %}
+  {{ block.super }}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script>
+    /* توکن CSRF برای درخواست‌های HTMX داشبورد */
+    document.body.addEventListener('htmx:configRequest', function (e) {
+      var m = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+      if (m) e.detail.headers['X-CSRFToken'] = decodeURIComponent(m[1]);
+    });
+  </script>
+{% endblock %}
