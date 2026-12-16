@@ -6,6 +6,73 @@
 {% block content_subtitle %}{% endblock %}
 
 {% block content %}
+{% if pp_role == 'reporter' %}
+<div class="ppd">
+
+  <!-- میز کار گزارشگر -->
+  <div class="ppd-hero">
+    <div class="ppd-hero-text">
+      <h2>میز کار گزارشگر</h2>
+      <p>{{ today_fa }} — {{ request.user.first_name|default:request.user.username }}</p>
+    </div>
+    <div class="ppd-hero-actions">
+      <a class="ppd-btn primary" href="{% url 'admin:news_article_add' %}">+ خبر جدید</a>
+      <a class="ppd-btn ghost" href="/" target="_blank">مشاهدهٔ سایت</a>
+    </div>
+  </div>
+
+  <div class="ppd-kpis">
+    {% for k in my_kpis %}
+      <div class="ppd-kpi tone-{{ k.tone }}">
+        <b>{{ k.value }}</b>
+        <span class="ppd-kpi-label">{{ k.label }}</span>
+        <span class="ppd-kpi-hint">{{ k.hint }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="ppd-grid-2">
+    <div class="ppd-card">
+      <div class="ppd-card-head">
+        <h3>خبرهای من</h3>
+        <span class="ppd-card-sum">مجموع: {{ total_fa }}</span>
+      </div>
+      <table class="ppd-table">
+        <thead><tr><th>عنوان</th><th>دسته</th><th>وضعیت</th><th></th></tr></thead>
+        <tbody>
+          {% for a in mine %}
+            <tr>
+              <td class="ppd-td-title"><b>{{ a.title }}</b><span>{{ a.when_fa }}</span></td>
+              <td><span class="ppd-chip plain" style="border-color: {{ a.cat_color }}; color: {{ a.cat_color }};">{{ a.cat }}</span></td>
+              <td><span class="pp-status {{ a.status }}">{{ a.status_fa }}</span></td>
+              <td class="ppd-q-actions">
+                <a class="ppd-btn tiny ghost" href="{% url 'admin:news_article_change' a.id %}">{{ a.locked|yesno:'مشاهده,ویرایش' }}</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="ppd-empty">هنوز خبری ننوشته‌اید — با «+ خبر جدید» شروع کنید.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ppd-card">
+      <div class="ppd-card-head"><h3>یادداشت‌های سردبیر</h3></div>
+      {% if notes %}
+        <ul class="ppd-notes">
+          {% for n in notes %}
+            <li><b>{{ n.title }}</b><p>{{ n.note }}</p></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="ppd-empty">یادداشتی نیست — دلیل خبرهای برگشتی همین‌جا نمایش داده می‌شود.</p>
+      {% endif %}
+      <p class="ppd-note">جریان کار: خبر را می‌نویسید، «ارسال برای تأیید» می‌زنید و در انتظار اعلام مدیریت می‌مانید.</p>
+    </div>
+  </div>
+
+</div>
+{% else %}
 <div class="ppd">
 
   <!-- سربرگ خوش‌آمد و اقدام‌های سریع -->
@@ -32,12 +99,22 @@
   <div class="ppd-kpis">
     {% for k in kpis %}
       <div class="ppd-kpi tone-{{ k.tone }}">
-        {% if k.link %}<a class="ppd-kpi-link" href="{% url k.link %}"></a>{% endif %}
+        {% if k.link %}<a class="ppd-kpi-link" href="{% url k.link %}{{ k.query }}"></a>{% endif %}
         <b>{{ k.value }}</b>
         <span class="ppd-kpi-label">{{ k.label }}</span>
         <span class="ppd-kpi-hint">{{ k.hint }}</span>
       </div>
     {% endfor %}
+  </div>
+
+  <!-- صف تأیید خبرهای گزارشگران -->
+  <div class="ppd-card">
+    <div class="ppd-card-head">
+      <h3>صف تأیید خبرها — در انتظار بررسی مدیریت</h3>
+      <a class="ppd-more" href="{% url 'admin:news_article_changelist' %}?status__exact=review">همه ←</a>
+    </div>
+    {% include "admin/_review_queue.html" %}
+    <p class="ppd-note">«انتشار» خبر را فوراً روی سایت می‌گذارد؛ «برگشت» خبر را با یادداشت به گزارشگر می‌فرستد و در فهرست خبرها پیش‌نویس می‌شود.</p>
   </div>
 
   <!-- نمودارها -->
@@ -206,10 +283,12 @@
       <a href="{% url 'admin:news_subscriber_changelist' %}">مشترکان خبرنامه</a>
       <a href="{% url 'admin:news_donation_changelist' %}">حمایت‌های مالی</a>
       <a href="{% url 'admin:news_dailymetric_changelist' %}">آمار روزانهٔ بازدید</a>
+      <a href="{% url 'admin:news_staffprofile_changelist' %}">کارکنان تحریریه</a>
     </div>
   </div>
 
 </div>
+{% endif %}
 {% endblock %}
 
 {% block footer %}

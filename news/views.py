@@ -1,15 +1,21 @@
 import math
 
-from django.db.models import Avg, Count, F, Sum
+from django.db.models import Avg, Count, F, Q, Sum
 from django.http import HttpResponse, Http404
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
 from .models import (Article, Category, Comment, ContactMessage, DailyMetric,
                      Donation, GalleryPhoto, Podcast, Rating, Subscriber, Tag)
+from .models import staff_role
 
 PAGE_SIZE = 6
 ARCHIVE_SIZE = 8
+
+
+def pub():
+    """فقط خبرهای منتشرشده — پایهٔ همهٔ کوئری‌های عمومی سایت."""
+    return Article.objects.filter(status='published')
 
 
 def lang_guard(view):
@@ -60,19 +66,21 @@ def _donate_ctx():
 
 @lang_guard
 def home(request, lang):
-    featured = list(Article.objects.filter(featured=True).order_by('-published_at')[:6])
+    featured = list(pub().filter(featured=True).order_by('-published_at')[:6])
     if len(featured) < 4:
-        featured = list(Article.objects.order_by('-published_at')[:6])
+        featured = list(pub().order_by('-published_at')[:6])
     ctx = {
         'slider': featured,
-        'latest': list(Article.objects.all()[:6]),
-        'most_read': list(Article.objects.order_by('-views')[:5]),
+        'latest': list(pub()[:6]),
+        'most_read': list(pub().order_by('-views')[:5]),
         'sections': [
-            {'cat': c, 'items': list(c.articles.all()[:3])}
+            {'cat': c, 'items': list(c.articles.filter(status='published')[:3])}
             for c in Category.objects.all() if c.slug != 'afghanistan'
         ],
-        'afghan_items': list(Article.objects.filter(category__slug='afghanistan')[:4]),
-        'tags': list(Tag.objects.annotate(n=Count('articles')).filter(n__gt=0).order_by('-n')[:12]),
+        'afghan_items': list(pub().filter(category__slug='afghanistan')[:4]),
+        'tags': list(Tag.objects
+                     .annotate(n=Count('articles', filter=Q(articles__status='published')))
+                     .filter(n__gt=0).order_by('-n')[:12]),
         **_donate_ctx(),
     }
     return render(request, 'news/home.html', ctx)
@@ -80,7 +88,7 @@ def home(request, lang):
 
 @lang_guard
 def archive(request, lang):
-    qs = Article.objects.all()
+    qs = pub()
     page = _page(request)
     if is_partial(request):
         items = list(qs[(page - 1) * ARCHIVE_SIZE: page * ARCHIVE_SIZE])
@@ -107,7 +115,7 @@ def category(request, lang, slug):
         cat = Category.objects.get(slug=slug)
     except Category.DoesNotExist:
         return _not_found(request, lang)
-    qs = cat.articles.all()
+    qs = cat.articles.filter(status='published')
     page = _page(request)
     if is_partial(request):
         items = list(qs[(page - 1) * PAGE_SIZE: page * PAGE_SIZE])
@@ -137,28 +145,35 @@ def tag(request, lang, slug):
         return _not_found(request, lang)
     ctx = {
         'tag': tag_obj,
-        'items': list(tag_obj.articles.all()[:24]),
-        'total': tag_obj.articles.count(),
+        'items': list(tag_obj.articles.filter(status='published')[:24]),
+        'total': tag_obj.articles.filter(status='published').count(),
     }
     return render(request, 'news/tag.html', ctx)
 
 
 @lang_guard
 def article(request, lang, slug):
-    try:
-        a = Article.objects.select_related('category').get(slug=slug)
-    except Article.DoesNotExist:
+    a = Article.objects.select_related('category').filter(slug=slug).first()
+    published = a is not None and a.status == 'published'
+    if a is None:
         return _not_found(request, lang)
-    Article.objects.filter(pk=a.pk).update(views=F('views') + 1)
-    a.refresh_from_db(fields=['views'])
-    DailyMetric.track()
+    # پیش‌نمایش پیش از انتشار: سردبیر همهٔ خبرها و گزارشگر فقط خبرِ خودش
+    if not published:
+        role = staff_role(request.user)
+        allowed = role == 'editor' or (role == 'reporter' and a.author_id == request.user.id)
+        if not allowed:
+            return _not_found(request, lang)
+    if published:
+        Article.objects.filter(pk=a.pk).update(views=F('views') + 1)
+        a.refresh_from_db(fields=['views'])
+        DailyMetric.track()
 
     if not request.session.session_key:
         request.session.create()
 
-    related = list(a.category.articles.exclude(pk=a.pk)[:3])
+    related = list(a.category.articles.filter(status='published').exclude(pk=a.pk)[:3])
     if len(related) < 3:
-        extra = Article.objects.exclude(pk__in=[a.pk] + [x.pk for x in related])[:3 - len(related)]
+        extra = pub().exclude(pk__in=[a.pk] + [x.pk for x in related])[:3 - len(related)]
         related += list(extra)
 
     ctx = {
@@ -177,7 +192,7 @@ def _not_found(request, lang):
 
 @require_POST
 def comment_post(request, lang, slug):
-    a = Article.objects.filter(slug=slug).first()
+    a = pub().filter(slug=slug).first()
     if a is None:
         return HttpResponse('', status=404)
     name = (request.POST.get('name') or '').strip()
@@ -204,7 +219,7 @@ def comment_post(request, lang, slug):
 
 @require_POST
 def rate_post(request, lang, slug):
-    a = Article.objects.filter(slug=slug).first()
+    a = pub().filter(slug=slug).first()
     if a is None:
         return HttpResponse('', status=404)
     try:
@@ -339,7 +354,7 @@ def search(request, lang):
     q = (request.GET.get('q') or '').strip()
     results = []
     if q:
-        results = list(Article.objects.filter(
+        results = list(pub().filter(
             models_q(q)
         ).order_by('-published_at')[:24])
     if is_partial(request):

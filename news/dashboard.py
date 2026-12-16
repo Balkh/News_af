@@ -9,7 +9,7 @@ from django.db.models import Avg, Count, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from .helpers import fa_num, full_date
+from .helpers import fa_num, full_date, short_jalali
 from .models import Article, Comment, DailyMetric, Donation, Rating, Subscriber
 
 WINDOW = 14  # پنجرهٔ نمودارها: ۱۴ روز
@@ -71,8 +71,9 @@ def views_chart():
 # ------------------------------------------------------------------
 # شاخص‌های کلیدی
 # ------------------------------------------------------------------
-def _kpi(label, value_fa, hint_fa, tone='lapis', link=None):
-    return {'label': label, 'value': value_fa, 'hint': hint_fa, 'tone': tone, 'link': link}
+def _kpi(label, value_fa, hint_fa, tone='lapis', link=None, query=''):
+    return {'label': label, 'value': value_fa, 'hint': hint_fa, 'tone': tone,
+            'link': link, 'query': query}
 
 
 def kpis():
@@ -91,6 +92,7 @@ def kpis():
     subs_total = Subscriber.objects.count()
     don = Donation.objects.aggregate(total=Sum('amount'), n=Count('id'))
     breaking_n = Article.objects.filter(breaking=True).count()
+    review_n = Article.objects.filter(status='review').count()
 
     art_delta = art_today - art_yesterday
     if art_delta > 0:
@@ -101,6 +103,9 @@ def kpis():
         art_hint = 'برابرِ دیروز'
 
     return [
+        _kpi('در انتظار تأیید', fa_num(review_n), 'صف بررسی سردبیر',
+             'saffron' if review_n else 'lapis',
+             'admin:news_article_changelist', '?status__exact=review'),
         _kpi('خبرهای امروز', fa_num(art_today), art_hint, 'lapis', 'admin:news_article_changelist'),
         _kpi('بازدید امروز', fa_num(views_today), f'کل: {fa_th(views_total)}', 'saffron', None),
         _kpi('نظرهای امروز', fa_num(cmt_today), f'{fa_num(cmt_pending)} در انتظار تأیید', 'rose' if cmt_pending else 'lapis', 'admin:news_comment_changelist'),
@@ -156,6 +161,57 @@ def moderation_queue():
     } for c in rows]
 
 
+def review_queue(limit=8):
+    """خبرهای ارسال‌شده برای تأیید — صف کاری سردبیر (کهن‌ترین اول)."""
+    rows = (Article.objects.filter(status='review')
+            .select_related('category', 'author')
+            .order_by('submitted_at')[:limit])
+    return [{
+        'id': a.pk,
+        'title': a.title_fa,
+        'excerpt': (a.excerpt_fa[:90] + '…') if len(a.excerpt_fa) > 90 else a.excerpt_fa,
+        'author': (a.author.first_name or a.author.username) if a.author else '—',
+        'cat': a.category.name_fa,
+        'cat_color': a.category.color,
+        'slug': a.slug,
+        'when_fa': full_date(a.submitted_at, 'fa').split(' — ')[0] if a.submitted_at else '—',
+    } for a in rows]
+
+
+def reporter_data(user):
+    """میز کار گزارشگر — شاخص‌ها و فهرست خبرهای خودش."""
+    mine = (Article.objects.filter(author=user)
+            .select_related('category').order_by('-published_at'))
+    n_review = mine.filter(status='review').count()
+    n_draft = mine.filter(status='draft').count()
+    n_rejected = mine.filter(status='rejected').count()
+    n_published = mine.filter(status='published').count()
+    rows = [{
+        'id': a.pk,
+        'title': a.title_fa,
+        'status': a.status,
+        'status_fa': a.get_status_display(),
+        'cat': a.category.name_fa,
+        'cat_color': a.category.color,
+        'when_fa': short_jalali(a.published_at),
+        'locked': a.status in ('review', 'published'),
+        'note': a.review_note if a.status == 'rejected' else '',
+    } for a in mine[:10]]
+    return {
+        'today_fa': full_date(timezone.localtime(), 'fa'),
+        'my_kpis': [
+            _kpi('پیش‌نویس‌های من', fa_num(n_draft), 'در حال نوشتن', 'lapis'),
+            _kpi('در انتظار تأیید', fa_num(n_review), 'در صف بررسی مدیریت', 'saffron'),
+            _kpi('برگشت‌خورده', fa_num(n_rejected), 'نیازمند اصلاح و ارسال دوباره',
+                 'rose' if n_rejected else 'lapis'),
+            _kpi('منتشرشده', fa_num(n_published), 'روی سایت دیده می‌شود', 'green'),
+        ],
+        'mine': rows,
+        'total_fa': fa_num(mine.count()),
+        'notes': [r for r in rows if r['note']],
+    }
+
+
 def recent_activity():
     return {
         'donations': [{
@@ -183,11 +239,13 @@ def dashboard_data():
         'today_fa': full_date(now, 'fa'),
         'views_total_fa': fa_th(views_total),
         'kpis': kpis(),
-        'articles_chart': column_chart(_series(Article.objects.all(), 'published_at'), '#2a3d9b'),
+        'articles_chart': column_chart(_series(Article.objects.filter(status='published'), 'published_at'), '#2a3d9b'),
         'comments_chart': column_chart(_series(Comment.objects.all(), 'created_at'), '#1d7a4f'),
         'views_chart': views_chart(),
         'cat_bars': category_bars(),
         'top_articles': top_articles(),
         'queue': moderation_queue(),
+        'review_queue': review_queue(),
+        'review_n': Article.objects.filter(status='review').count(),
         'activity': recent_activity(),
     }

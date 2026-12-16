@@ -260,3 +260,75 @@ button.default, input[type="submit"].default {
 .ppd-quicklinks a:hover { background: #e8e2d3; border-color: var(--pp-saffron); }
 
 
+
+/* ============================================================
+   گردش‌کار تحریریه — پیل وضعیت‌ها، دکمه‌های انتشار، بنر وضعیت
+   ============================================================ */
+
+/* پیل وضعیت خبر */
+.pp-status {
+  display: inline-block; padding: 2px 10px;
+  border-radius: var(--pp-r-lg);
+  font-size: .72rem; font-weight: 700; white-space: nowrap;
+}
+.pp-status.draft { background: var(--pp-muted2); color: var(--pp-white); }
+.pp-status.review { background: var(--pp-saffron); color: var(--pp-white); }
+.pp-status.rejected { background: var(--pp-rose); color: var(--pp-white); }
+.pp-status.published { background: var(--pp-ok); color: var(--pp-white); }
+
+/* دکمه‌های گردش‌کار در ردیف ذخیره */
+.pp-wf-btn {
+  background: var(--pp-white);
+  border: 1px solid var(--pp-line);
+  color: var(--pp-ink);
+  font-weight: 700;
+}
+.pp-wf-btn.pp-wf-submit {
+  background: var(--pp-lapis) !important;
+  border-color: var(--pp-deep) !important;
+  color: var(--pp-white) !important;
+}
+.pp-wf-btn.pp-wf-publish {
+  background: var(--pp-ok) !important;
+  border-color: var(--pp-ok-ink) !important;
+  color: var(--pp-white) !important;
+}
+.pp-wf-btn.pp-wf-reject {
+  background: var(--pp-rose) !important;
+  border-color: var(--pp-rose) !important;
+  color: var(--pp-white) !important;
+}
+.pp-wf-btn:hover { filter: brightness(1.08); }
+
+/* بنر وضعیت در صفحهٔ ویرایش خبر */
+.pp-wf-banner {
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-r-sm);
+  background: var(--pp-paper);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.pp-wf-banner.wf-review { border-color: var(--pp-saffron); }
+.pp-wf-banner.wf-rejected { border-color: var(--pp-rose); }
+.pp-wf-banner.wf-published { border-color: var(--pp-ok); }
+.pp-wf-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pp-wf-label { font-weight: 800; color: var(--pp-muted); font-size: .82rem; }
+.pp-wf-when { color: var(--pp-muted); font-size: .8rem; }
+.pp-wf-link { font-size: .8rem; font-weight: 700; color: var(--pp-lapis) !important; }
+.pp-wf-note {
+  margin-top: 9px; padding: 9px 13px;
+  border-radius: var(--pp-r-sm);
+  background: color-mix(in srgb, var(--pp-rose) 9%, var(--pp-white));
+  font-size: .85rem; line-height: 1.9;
+}
+
+/* یادداشت‌های سردبیر در میز کار گزارشگر */
+.ppd-notes { list-style: none; margin: 0; padding: 0; }
+.ppd-notes li {
+  border-inline-start: 3px solid var(--pp-rose);
+  background: color-mix(in srgb, var(--pp-rose) 6%, var(--pp-white));
+  border-radius: var(--pp-r-sm);
+  padding: 10px 14px; margin-bottom: 10px;
+}
+.ppd-notes li b { display: block; margin-bottom: 4px; }
+.ppd-notes li p { margin: 0; font-size: .82rem; line-height: 1.9; color: var(--pp-muted); }

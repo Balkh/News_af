@@ -1,0 +1,33 @@
+{% extends "admin/change_form.html" %}
+{% load i18n static %}
+
+{# بنر وضعیت گردش‌کار — بالای فرم خبر #}
+{% block form_top %}
+  {% if original %}
+    <div class="pp-wf-banner wf-{{ original.status }}">
+      <div class="pp-wf-row">
+        <span class="pp-wf-label">گردش‌کار:</span>
+        <span class="pp-status {{ original.status }}">{{ original.get_status_display }}</span>
+        {% if original.submitted_at %}
+          <span class="pp-wf-when">ارسال برای تأیید: {{ pp_submitted_fa }}</span>
+        {% endif %}
+        {% if original.reviewed_at %}
+          <span class="pp-wf-when">آخرین بررسی: {{ pp_reviewed_fa }}</span>
+        {% endif %}
+        {% if pp_role == 'reporter' and original.status == 'review' %}
+          <span class="pp-wf-when">خبر در صف بررسی مدیریت است — تا اعلام نتیجه، ویرایش قفل است.</span>
+        {% endif %}
+        {% if pp_role == 'reporter' and original.status == 'published' %}
+          <a class="pp-wf-link" href="/fa/article/{{ original.slug }}/" target="_blank">مشاهده روی سایت ↗</a>
+        {% endif %}
+      </div>
+      {% if original.status == 'rejected' and original.review_note %}
+        <div class="pp-wf-note">
+          <b>یادداشت سردبیر:</b>
+          {{ original.review_note|linebreaksbr }}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -3,7 +3,12 @@ import os
 from datetime import datetime, timedelta
 
 from django.core.files import File
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+
+
+def _seed_author():
+    return get_user_model().objects.filter(is_superuser=True).order_by('id').first()
 from django.contrib.auth.models import User
 from django.utils import timezone
 
@@ -412,6 +417,8 @@ class Command(BaseCommand):
             art = Article.objects.filter(slug=item['slug']).first()
             if art is None:
                 art = Article(slug=item['slug'], published_at=timezone.now())
+                art.status = 'published'
+                art.author = _seed_author()
                 count_new += 1
             art.category = cats[item['category']]
             art.title_fa = item['fa']['title']
@@ -439,6 +446,8 @@ class Command(BaseCommand):
             art = Article.objects.filter(slug=item['slug']).first()
             if art is None:
                 art = Article(slug=item['slug'], published_at=timezone.now())
+                art.status = 'published'
+                art.author = _seed_author()
                 count_new += 1
             art.category = cats[item['category']]
             art.title_fa = item['title_fa']

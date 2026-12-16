@@ -17,15 +17,15 @@ def site_ctx(request):
     if m2:
         active_cat = m2.group(1)
 
-    breaking = list(Article.objects.filter(breaking=True).order_by('-published_at'))
+    breaking = list(Article.objects.filter(breaking=True, status='published').order_by('-published_at'))
     if not breaking:
-        breaking = list(Article.objects.order_by('-published_at')[:4])
+        breaking = list(Article.objects.filter(status='published').order_by('-published_at')[:4])
     ticker_slugs = [
         'afghan-cricket-zimbabwe-series', 'herat-saffron-record-2026',
         'trans-afghan-railway-talks', 'kandahar-solar-plant',
         'ai-summit-geneva', 'bamyan-winter-festival',
     ]
-    ticker = list(Article.objects.filter(slug__in=ticker_slugs).order_by('-published_at'))
+    ticker = list(Article.objects.filter(slug__in=ticker_slugs, status='published').order_by('-published_at'))
     for a in breaking:
         if a not in ticker:
             ticker.append(a)
@@ -38,5 +38,5 @@ def site_ctx(request):
         'nav_categories': list(Category.objects.all()),
         'active_cat': active_cat,
         'ticker_items': ticker[:8],
-        'archive_count': Article.objects.count(),
+        'archive_count': Article.objects.filter(status='published').count(),
     }

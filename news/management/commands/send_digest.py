@@ -27,10 +27,11 @@ from news.models import Article, Subscriber
 def pick_articles(n=6):
     """Last 24 hours first; fall back to latest stories so the demo always has content."""
     since = timezone.now() - datetime.timedelta(hours=24)
-    fresh = list(Article.objects.filter(published_at__gte=since).order_by('-published_at')[:n])
+    fresh = list(Article.objects.filter(status='published', published_at__gte=since)
+                 .order_by('-published_at')[:n])
     if fresh:
         return fresh, True
-    return list(Article.objects.order_by('-published_at')[:5]), False
+    return list(Article.objects.filter(status='published').order_by('-published_at')[:5]), False
 
 
 def prepare(articles, lang):

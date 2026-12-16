@@ -1,8 +1,31 @@
 import uuid
 
+from django.contrib.auth.models import Group
 from django.db import models
 from django.db.models import F
 from django.utils import timezone
+
+
+# ------------------------------------------------------------------
+# گردش‌کار تحریریه — نقش‌ها و وضعیت‌ها
+# ------------------------------------------------------------------
+GROUP_REPORTERS = 'گزارشگران'
+GROUP_EDITORS = 'سردبیران'
+
+
+def staff_role(user):
+    """نقش کارمند: None (مجاز نیست) / 'reporter' / 'editor'.
+
+    ابرکاربر همیشه سردبیر است؛ بقیه از پروفایلِ StaffProfile خوانده می‌شود.
+    """
+    if not getattr(user, 'is_authenticated', False) or not getattr(user, 'is_staff', False):
+        return None
+    if user.is_superuser:
+        return 'editor'
+    try:
+        return user.staff_profile.role
+    except AttributeError:  # کارمند بدون پروفایل — تا وقتی نقش ندارد، دسترسی ندارد
+        return None
 
 
 class Category(models.Model):
@@ -43,6 +66,13 @@ class Article(models.Model):
         ('sun', 'خورشید'), ('city', 'شهر'), ('mosaic', 'کاشی‌کاری'),
     ]
 
+    STATUS = [
+        ('draft', 'پیش‌نویس'),
+        ('review', 'در انتظار تأیید'),
+        ('rejected', 'برگشت‌خورده'),
+        ('published', 'منتشرشده'),
+    ]
+
     slug = models.SlugField('شناسه (اسلاگ)', unique=True, max_length=120)
     category = models.ForeignKey(Category, verbose_name='دسته‌بندی',
                                  on_delete=models.PROTECT, related_name='articles')
@@ -56,8 +86,20 @@ class Article(models.Model):
     body_fa = models.TextField('متن کامل فارسی', help_text='پاراگراف‌ها را با یک خط خالی جدا کنید')
     body_en = models.TextField('متن کامل انگلیسی', help_text='پاراگراف‌ها را با یک خط خالی جدا کنید')
 
+    author = models.ForeignKey('auth.User', verbose_name='نویسندهٔ داخلی',
+                               on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name='authored_articles',
+                               help_text='کارمندی که این خبر را نوشته است')
     author_fa = models.CharField('نام نویسنده (فارسی)', max_length=100)
     author_en = models.CharField('نام نویسنده (انگلیسی)', max_length=100)
+
+    status = models.CharField('وضعیت', max_length=12, choices=STATUS,
+                              default='draft', db_index=True,
+                              help_text='فقط خبرهای «منتشرشده» در سایت دیده می‌شوند')
+    submitted_at = models.DateTimeField('زمان ارسال برای تأیید', null=True, blank=True)
+    reviewed_at = models.DateTimeField('آخرین بررسی سردبیر', null=True, blank=True)
+    review_note = models.TextField('یادداشت سردبیر', blank=True,
+                                   help_text='در صورت برگشت خبر، برای گزارشگر نمایش داده می‌شود')
 
     pattern = models.CharField('الگوی جلد', max_length=16, choices=PATTERNS, default='mosaic')
     cover_from = models.CharField('رنگ شروع جلد', max_length=16, default='#2A3D9B')
@@ -75,9 +117,55 @@ class Article(models.Model):
         ordering = ['-published_at']
         verbose_name = 'خبر'
         verbose_name_plural = 'خبرها'
+        permissions = [
+            ('publish_article', 'می‌تواند خبر را منتشر کند'),
+        ]
 
     def __str__(self):
         return self.title_fa
+
+    # --- گردش‌کار -------------------------------------------------
+    def is_editable_by(self, user):
+        """گزارشگر فقط خبرِ خودش و فقط وقتی در پیش‌نویس/برگشت‌خورده است."""
+        role = staff_role(user)
+        if role == 'editor':
+            return True
+        if role == 'reporter':
+            return self.author_id == user.id and self.status in ('draft', 'rejected')
+        return False
+
+    def is_viewable_by(self, user):
+        """دسترسی مشاهدهٔ صفحهٔ ادمین: سردبیر همه، گزارشگر فقط خودش."""
+        role = staff_role(user)
+        if role == 'editor':
+            return True
+        if role == 'reporter':
+            return self.author_id == user.id
+        return False
+
+    def submit_for_review(self):
+        self.status = 'review'
+        self.submitted_at = timezone.now()
+        self.review_note = ''
+        self.save(update_fields=['status', 'submitted_at', 'review_note'])
+
+    def publish(self):
+        self.status = 'published'
+        self.reviewed_at = timezone.now()
+        self.published_at = timezone.now()
+        self.save(update_fields=['status', 'reviewed_at', 'published_at'])
+
+    def reject(self, note=''):
+        self.status = 'rejected'
+        self.reviewed_at = timezone.now()
+        if note:
+            self.review_note = note
+        self.save(update_fields=['status', 'reviewed_at', 'review_note'])
+
+    def unpublish(self):
+        self.status = 'draft'
+        self.reviewed_at = timezone.now()
+        self.save(update_fields=['status', 'reviewed_at'])
 
     def body_fa_list(self):
         return [p.strip() for p in self.body_fa.split('\n\n') if p.strip()]
@@ -213,6 +301,42 @@ class GalleryPhoto(models.Model):
 
     def __str__(self):
         return self.title_fa
+
+
+class StaffProfile(models.Model):
+    """نقش کارکنان تحریریه — سطح دسترسی به پنل مدیریت.
+
+    گزارشگر: فقط خبرهای خودش را می‌نویسد و برای تأیید می‌فرستد.
+    سردبیر: همهٔ خبرها را می‌بیند، ویرایش می‌کند، منتشر یا حذف می‌کند.
+    """
+    ROLE_REPORTER = 'reporter'
+    ROLE_EDITOR = 'editor'
+    ROLES = [
+        ('reporter', 'گزارشگر'),
+        ('editor', 'سردبیر'),
+    ]
+
+    user = models.OneToOneField('auth.User', verbose_name='کاربر',
+                                on_delete=models.CASCADE, related_name='staff_profile')
+    role = models.CharField('نقش', max_length=10, choices=ROLES, default='reporter')
+
+    class Meta:
+        verbose_name = 'نقش کارمند'
+        verbose_name_plural = 'نقش کارکنان'
+
+    def __str__(self):
+        return f'{self.user.username} — {self.get_role_display()}'
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.sync_group()
+
+    def sync_group(self):
+        """مجموعهٔ دسترسی‌های هر نقش، همیشه از گروه جنگو پیروی می‌کند."""
+        target, _ = Group.objects.get_or_create(name=GROUP_REPORTERS if self.role == 'reporter' else GROUP_EDITORS)
+        other = Group.objects.filter(name__in=[GROUP_REPORTERS, GROUP_EDITORS]).exclude(pk=target.pk)
+        self.user.groups.remove(*other)
+        self.user.groups.add(target)
 
 
 class ContactMessage(models.Model):

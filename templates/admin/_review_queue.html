@@ -1,0 +1,35 @@
+{% comment %} صف تأیید خبرهای گزارشگران — با هر اقدام دوباره جاوااسکریپت‌گذاری می‌شود {% endcomment %}
+<div id="pp-review-queue">
+  <table class="ppd-table ppd-queue">
+    <tbody>
+      {% for a in review_queue %}
+        <tr>
+          <td class="ppd-q-who">
+            <b>{{ a.title }}</b>
+            <span>{{ a.when_fa }}</span>
+          </td>
+          <td class="ppd-q-body">
+            {{ a.excerpt }}
+            <em>{{ a.author }} · {{ a.cat }}</em>
+          </td>
+          <td class="ppd-q-state">
+            <span class="ppd-chip warn">در انتظار تأیید</span>
+          </td>
+          <td class="ppd-q-actions">
+            <a class="ppd-btn tiny ghost" href="{% url 'admin:news_article_change' a.id %}" target="_blank">ویرایش</a>
+            <button class="ppd-btn tiny ok"
+                    hx-post="{% url 'admin:article_queue_action' a.id %}"
+                    hx-vals='{"action": "publish"}'
+                    hx-target="#pp-review-queue" hx-swap="outerHTML">انتشار</button>
+            <button class="ppd-btn tiny warn"
+                    hx-post="{% url 'admin:article_queue_action' a.id %}"
+                    hx-vals='{"action": "reject"}'
+                    hx-target="#pp-review-queue" hx-swap="outerHTML">برگشت</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td class="ppd-empty">صف تأیید خالی است — خبری در انتظار نیست.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
