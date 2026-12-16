@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% if lang == 'fa' %}گالری تصاویر پامیر پست{% else %}Pamir Post Photo Gallery{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--saffron)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true">
+      <path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>
+    </svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}گالری{% else %}GALLERY{% endif %}</p>
+    <h1>{% if lang == 'fa' %}افغانستان در قاب{% else %}Afghanistan in frames{% endif %}</h1>
+    <p class="cb-blurb">
+      {% if lang == 'fa' %}
+      تصویرهای مفهومی از سرزمین، بازارها، کوه‌ها و روزمرگی افغانستان؛ روی هر عکس کلیک کنید تا بزرگ شود.
+      {% else %}
+      Concept images of Afghanistan's landscapes, bazaars, mountains and daily life — click any photo to view it large.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if total %}
+  <p class="pc-count">
+    {% if lang == 'fa' %}{{ total|fd:lang }} تصویر در گالری{% else %}{{ total }} photos in the gallery{% endif %}
+  </p>
+  {% endif %}
+
+  <div class="g-grid">
+    {% for ph in photos %}
+    <figure class="g-item fade-up">
+      <button type="button" class="g-btn" data-lightbox
+              data-src="{{ ph.image.url }}"
+              data-title="{% ffield ph 'title' lang %}"
+              data-caption="{% ffield ph 'caption' lang %}">
+        <img src="{{ ph.image.url }}" alt="{% ffield ph 'title' lang %}" loading="lazy">
+        <span class="g-zoom" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2M11 8v6M8 11h6" stroke-linecap="round"/></svg>
+        </span>
+      </button>
+      <figcaption class="g-cap">
+        <b>{% ffield ph 'title' lang %}</b>
+        {% if ph.caption_fa or ph.caption_en %}
+        <span>{% ffield ph 'caption' lang %}</span>
+        {% endif %}
+      </figcaption>
+    </figure>
+    {% empty %}
+    <div class="box g-empty">
+      <h3 class="box-title">{% if lang == 'fa' %}گالری خالی است{% else %}The gallery is empty{% endif %}</h3>
+      <p class="muted">{% if lang == 'fa' %}از پنل مدیریت، «گالری تصاویر» را باز کنید و اولین عکس را آپلود کنید.{% else %}Open “Photo gallery” in the admin panel and upload the first photo.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<dialog class="g-lightbox" id="g-lightbox">
+  <button type="button" class="g-close" data-lightbox-close aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+  </button>
+  <figure>
+    <img id="g-lightbox-img" src="" alt="">
+    <figcaption>
+      <b id="g-lightbox-title"></b>
+      <span id="g-lightbox-caption"></span>
+    </figcaption>
+  </figure>
+</dialog>
+{% endblock %}

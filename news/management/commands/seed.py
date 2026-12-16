@@ -1,12 +1,14 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
+from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from news.models import Article, Category, Comment, Donation, Rating, Subscriber, Tag
+from news.models import (Article, Category, Comment, Donation, GalleryPhoto,
+                         Podcast, Rating, Subscriber, Tag)
 
 CATEGORIES = [
     ('afghanistan', 'افغانستان', 'Afghanistan', '#2A3D9B', 1,
@@ -490,6 +492,88 @@ class Command(BaseCommand):
             for email, lang in SUBSCRIBERS:
                 Subscriber.objects.create(email=email, lang=lang)
             self.stdout.write(f'subscribers: {Subscriber.objects.count()}')
+
+        # Podcast — قسمت‌های «صدای پامیر»
+        STATIC_DIR = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'static')
+        PODCASTS = [
+            {'slug': 'voice-of-pamir-ep-01', 'number': 1, 'audio': 'ep-01.mp3', 'duration': 1,
+             'title_fa': 'صدای پامیر ۱ — هفته‌ای در یک نگاه', 'title_en': 'Voice of Pamir #1 — The week at a glance',
+             'excerpt_fa': 'در اولین قسمت پادکست پامیر پست، با مهم‌ترین رویدادهای هفته آشنا می‌شویم؛ از اقتصاد تا ورزش و اجتماعی. دکمهٔ پخش را بزنید!',
+             'excerpt_en': "In Pamir Post's first episode we go through the week's top stories, from economy to sports and society. Hit play!",
+             'host_fa': 'تحریریهٔ پامیر پست', 'host_en': 'Pamir Post newsroom'},
+            {'slug': 'voice-of-pamir-ep-02', 'number': 2, 'audio': 'ep-02.mp3', 'duration': 1,
+             'title_fa': 'زعفران و لاجورد؛ دو گنج افغانستان', 'title_en': 'Saffron and lapis — two Afghan treasures',
+             'excerpt_fa': 'از مزارع زعفران هرات تا معادن لاجورد بدخشان؛ داستان دو گنجی که سال‌هاست نام افغانستان را در جهان بلند کرده‌اند.',
+             'excerpt_en': "From Herat saffron fields to Badakhshan lapis mines — the story of two treasures that carry Afghanistan's name to the world.",
+             'host_fa': 'تحریریهٔ پامیر پست', 'host_en': 'Pamir Post newsroom'},
+            {'slug': 'voice-of-pamir-ep-03', 'number': 3, 'audio': 'ep-03-en.mp3', 'duration': 1,
+             'title_fa': 'صدای پامیر ۳ — به زبان انگلیسی', 'title_en': 'Voice of Pamir #3 — in English',
+             'excerpt_fa': 'این قسمت برای شنوندگان انگلیسی‌زبان ضبط شده است؛ برای تمرین شنیداری هم عالی است!',
+             'excerpt_en': 'This episode was recorded for our English-speaking listeners — also great listening practice!',
+             'host_fa': 'Pamir Post newsroom', 'host_en': 'Pamir Post newsroom'},
+        ]
+        for item in PODCASTS:
+            ep, _ = Podcast.objects.update_or_create(
+                slug=item['slug'],
+                defaults={'number': item['number'], 'title_fa': item['title_fa'], 'title_en': item['title_en'],
+                          'excerpt_fa': item['excerpt_fa'], 'excerpt_en': item['excerpt_en'],
+                          'host_fa': item['host_fa'], 'host_en': item['host_en'],
+                          'duration': item['duration'],
+                          'published_at': timezone.now() - timedelta(days=item['number'])},
+            )
+            if not ep.audio:
+                src = os.path.join(STATIC_DIR, 'podcast', item['audio'])
+                if os.path.exists(src):
+                    with open(src, 'rb') as fh:
+                        ep.audio.save(item['audio'], File(fh), save=True)
+        self.stdout.write(f'podcast episodes: {Podcast.objects.count()}')
+
+        # Gallery — تصویرهای مفهومی
+        PHOTOS = [
+            {'file': 'saffron-herat.jpg', 'order': 1,
+             'title_fa': 'زعفران‌زارهای هرات', 'title_en': 'Saffron fields of Herat',
+             'caption_fa': 'تصویر مفهومی: گل‌های زعفران در طلوع خورشید؛ طلای معطر هرات.',
+             'caption_en': 'Concept image: saffron crocus flowers at sunrise — the golden spice of Herat.'},
+            {'file': 'lapis-badakhshan.jpg', 'order': 2,
+             'title_fa': 'لاجورد بدخشان', 'title_en': 'Lapis of Badakhshan',
+             'caption_fa': 'تصویر مفهومی: سنگ لاجورد در بازار؛ آبیِ هزاران ساله.',
+             'caption_en': 'Concept image: lapis lazuli stones at a market stall — a blue that is millennia old.'},
+            {'file': 'band-e-amir.jpg', 'order': 3,
+             'title_fa': 'دریاچه‌های بند امیر بامیان', 'title_en': 'Band-e-Amir lakes, Bamiyan',
+             'caption_fa': 'تصویر مفهومی: آب‌های فیروزه‌ای در آغوش کوه‌های خشک.',
+             'caption_en': 'Concept image: turquoise lakes nestled in arid cliffs.'},
+            {'file': 'kabul-city.jpg', 'order': 4,
+             'title_fa': 'کابل در غروب', 'title_en': 'Kabul at golden hour',
+             'caption_fa': 'تصویر مفهومی: شهر در آغوش هندوکش، در نور طلایی غروب.',
+             'caption_en': 'Concept image: the city in the arms of the Hindu Kush at golden hour.'},
+            {'file': 'cricket-match.jpg', 'order': 5,
+             'title_fa': 'کرکت؛ عشق ملی', 'title_en': 'Cricket, the national passion',
+             'caption_fa': 'تصویر مفهومی: لحظهٔ جشن در میدان کرکت.',
+             'caption_en': 'Concept image: a celebratory moment on the cricket pitch.'},
+            {'file': 'carpet-bazaar.jpg', 'order': 6,
+             'title_fa': 'بازار فرش کابل', 'title_en': 'Carpet bazaar of Kabul',
+             'caption_fa': 'تصویر مفهومی: دست‌هنر بافندگان افغان در بازار.',
+             "caption_en": "Concept image: Afghan weavers' craftsmanship at the bazaar."},
+        ]
+        for item in PHOTOS:
+            photo = GalleryPhoto.objects.filter(title_en=item['title_en']).first()
+            if photo is None:
+                photo = GalleryPhoto(
+                    title_fa=item['title_fa'], title_en=item['title_en'],
+                    caption_fa=item['caption_fa'], caption_en=item['caption_en'],
+                    order=item['order'],
+                    published_at=timezone.now() - timedelta(days=item['order']),
+                )
+                src = os.path.join(STATIC_DIR, 'img', 'gallery', item['file'])
+                with open(src, 'rb') as fh:
+                    photo.image.save(item['file'], File(fh), save=True)
+            else:
+                photo.title_fa = item['title_fa']
+                photo.caption_fa = item['caption_fa']
+                photo.caption_en = item['caption_en']
+                photo.order = item['order']
+                photo.save()
+        self.stdout.write(f'gallery photos: {GalleryPhoto.objects.count()}')
 
         # Superuser
         if not User.objects.filter(username='admin').exists():

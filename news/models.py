@@ -170,3 +170,64 @@ class DailyMetric(models.Model):
         today = timezone.localdate()
         cls.objects.get_or_create(date=today)
         cls.objects.filter(date=today).update(views=F('views') + 1)
+
+
+class Podcast(models.Model):
+    """قسمت‌های پادکست پامیر پست — صدا از آپلود ادمین یا فایل نمونهٔ seed."""
+    slug = models.SlugField('شناسه (اسلاگ)', unique=True, max_length=120)
+    number = models.PositiveSmallIntegerField('شمارهٔ قسمت', default=1)
+    title_fa = models.CharField('عنوان فارسی', max_length=250)
+    title_en = models.CharField('عنوان انگلیسی', max_length=250)
+    excerpt_fa = models.TextField('لید فارسی', help_text='دو-سه خط دربارهٔ محتوای این قسمت')
+    excerpt_en = models.TextField('لید انگلیسی')
+    audio = models.FileField('فایل صوتی', upload_to='podcast/', blank=True,
+                             help_text='فایل MP3/M4A؛ خالی بودن یعنی پخش‌کنندهٔ در انتظار صدا')
+    duration = models.PositiveSmallIntegerField('مدت (دقیقه)', default=10)
+    host_fa = models.CharField('گویندهٔ فارسی', max_length=100, blank=True)
+    host_en = models.CharField('گویندهٔ انگلیسی', max_length=100, blank=True)
+    published_at = models.DateTimeField('زمان انتشار')
+
+    class Meta:
+        ordering = ['-published_at']
+        verbose_name = 'قسمت پادکست'
+        verbose_name_plural = 'پادکست'
+
+    def __str__(self):
+        return f'#{self.number} {self.title_fa}'
+
+
+class GalleryPhoto(models.Model):
+    """تصویرهای گالری پامیر پست — از ادمین آپلود می‌شوند."""
+    image = models.ImageField('تصویر', upload_to='gallery/')
+    title_fa = models.CharField('عنوان فارسی', max_length=150)
+    title_en = models.CharField('عنوان انگلیسی', max_length=150)
+    caption_fa = models.TextField('توضیح فارسی', blank=True, help_text='زیرنویس تصویر (اختیاری)')
+    caption_en = models.TextField('توضیح انگلیسی', blank=True)
+    order = models.PositiveSmallIntegerField('ترتیب نمایش', default=0)
+    published_at = models.DateTimeField('زمان انتشار')
+
+    class Meta:
+        ordering = ['order', '-published_at']
+        verbose_name = 'تصویر گالری'
+        verbose_name_plural = 'گالری تصاویر'
+
+    def __str__(self):
+        return self.title_fa
+
+
+class ContactMessage(models.Model):
+    """پیام‌های دریافتی از فرم «تماس با ما»."""
+    name = models.CharField('نام فرستنده', max_length=100)
+    email = models.EmailField('ایمیل')
+    subject = models.CharField('موضوع', max_length=150)
+    body = models.TextField('متن پیام')
+    is_read = models.BooleanField('خوانده‌شده', default=False)
+    created_at = models.DateTimeField('تاریخ دریافت', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'پیام تماس'
+        verbose_name_plural = 'پیام‌های تماس با ما'
+
+    def __str__(self):
+        return f'{self.name}: {self.subject}'

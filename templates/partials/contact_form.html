@@ -1,0 +1,46 @@
+{% if state == 'ok' %}
+<div class="contact-done">
+  <div class="flash flash-ok">{{ msg }}</div>
+  <button type="button" class="linklike"
+          hx-get="/{{ lang }}/contact/form/" hx-target="closest .contact-done" hx-swap="outerHTML">
+    {% if lang == 'fa' %}فرستادن پیام دیگر{% else %}Send another message{% endif %}
+  </button>
+</div>
+{% elif state == 'error' %}
+<form class="contact-form" hx-post="/{{ lang }}/contact/send/" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="flash flash-err">{{ msg }}</div>
+  <div class="cf-row">
+    <input type="text" name="name" maxlength="100" value="{{ request.POST.name }}"
+           placeholder="{% if lang == 'fa' %}نام و تخلص شما{% else %}Your name{% endif %}" required>
+    <input type="email" name="email" maxlength="254" value="{{ request.POST.email }}"
+           placeholder="{% if lang == 'fa' %}ایمیل شما{% else %}Your email{% endif %}" required>
+  </div>
+  <input type="text" name="subject" maxlength="150" value="{{ request.POST.subject }}"
+         placeholder="{% if lang == 'fa' %}موضوع پیام{% else %}Subject{% endif %}" required>
+  <textarea name="body" rows="6" maxlength="5000"
+            placeholder="{% if lang == 'fa' %}متن پیام…{% else %}Your message…{% endif %}" required>{{ request.POST.body }}</textarea>
+  <button type="submit" class="cf-btn">
+    {% if lang == 'fa' %}ارسال پیام{% else %}Send message{% endif %}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</form>
+{% else %}
+<form class="contact-form" hx-post="/{{ lang }}/contact/send/" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="cf-row">
+    <input type="text" name="name" maxlength="100"
+           placeholder="{% if lang == 'fa' %}نام و تخلص شما{% else %}Your name{% endif %}" required>
+    <input type="email" name="email" maxlength="254"
+           placeholder="{% if lang == 'fa' %}ایمیل شما{% else %}Your email{% endif %}" required>
+  </div>
+  <input type="text" name="subject" maxlength="150"
+         placeholder="{% if lang == 'fa' %}موضوع پیام{% else %}Subject{% endif %}" required>
+  <textarea name="body" rows="6" maxlength="5000"
+            placeholder="{% if lang == 'fa' %}متن پیام…{% else %}Your message…{% endif %}" required></textarea>
+  <button type="submit" class="cf-btn">
+    {% if lang == 'fa' %}ارسال پیام{% else %}Send message{% endif %}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</form>
+{% endif %}

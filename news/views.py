@@ -5,7 +5,8 @@ from django.http import HttpResponse, Http404
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from .models import Article, Category, Comment, DailyMetric, Donation, Rating, Subscriber, Tag
+from .models import (Article, Category, Comment, ContactMessage, DailyMetric,
+                     Donation, GalleryPhoto, Podcast, Rating, Subscriber, Tag)
 
 PAGE_SIZE = 6
 ARCHIVE_SIZE = 8
@@ -352,3 +353,68 @@ def models_q(q):
     return (Q(title_fa__icontains=q) | Q(title_en__icontains=q) |
             Q(excerpt_fa__icontains=q) | Q(excerpt_en__icontains=q) |
             Q(body_fa__icontains=q) | Q(body_en__icontains=q))
+
+
+# ---------- پادکست / گالری / درباره ما / تماس با ما ----------
+
+@lang_guard
+def podcast(request, lang):
+    ctx = {
+        'episodes': list(Podcast.objects.all()[:30]),
+        'total': Podcast.objects.count(),
+    }
+    return render(request, 'news/podcast.html', ctx)
+
+
+@lang_guard
+def gallery(request, lang):
+    ctx = {
+        'photos': list(GalleryPhoto.objects.all()[:60]),
+        'total': GalleryPhoto.objects.count(),
+    }
+    return render(request, 'news/gallery.html', ctx)
+
+
+@lang_guard
+def about(request, lang):
+    from news.models import Article as _A
+    ctx = {
+        'article_count': _A.objects.count(),
+        'gallery_count': GalleryPhoto.objects.count(),
+    }
+    return render(request, 'news/about.html', ctx)
+
+
+@lang_guard
+def contact(request, lang):
+    return render(request, 'news/contact.html', {})
+
+
+@require_POST
+@lang_guard
+def contact_post(request, lang):
+    name = (request.POST.get('name') or '').strip()
+    email = (request.POST.get('email') or '').strip()
+    subject = (request.POST.get('subject') or '').strip()
+    body = (request.POST.get('body') or '').strip()
+
+    state, msg = 'ok', ''
+    if not name or not subject or not body:
+        state, msg = 'error', ('لطفاً نام، موضوع و متن پیام را کامل کنید.' if lang == 'fa'
+                               else 'Please fill in your name, subject and message.')
+    elif not _validate_email(email):
+        state, msg = 'error', ('ایمیل معتبر نیست؛ لطفاً دوباره تلاش کن.' if lang == 'fa'
+                               else 'That email does not look valid — please try again.')
+    if state == 'ok':
+        ContactMessage.objects.create(
+            name=name[:100], email=email[:254],
+            subject=subject[:150], body=body[:5000],
+        )
+        msg = ('پیام شما رسید! تیم پامیر پست خیلی زود پاسخ می‌دهد. 💙' if lang == 'fa'
+               else 'Message received! The Pamir Post team will reply soon.')
+    return render(request, 'partials/contact_form.html',
+                  {'state': state, 'msg': msg, 'lang': lang})
+
+
+def contact_form(request, lang):
+    return render(request, 'partials/contact_form.html', {'lang': lang})

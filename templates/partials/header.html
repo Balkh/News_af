@@ -54,6 +54,19 @@
       <a class="catlink {% if request.path == '/'|add:lang|add:'/latest/' %}is-active{% endif %}" href="/{{ lang }}/latest/">
         {% if lang == 'fa' %}همهٔ اخبار{% else %}All news{% endif %}
       </a>
+      <span class="vsep" aria-hidden="true"></span>
+      <a class="catlink {% if request.path == '/'|add:lang|add:'/podcast/' %}is-active{% endif %}" href="/{{ lang }}/podcast/">
+        {% if lang == 'fa' %}پادکست{% else %}Podcast{% endif %}
+      </a>
+      <a class="catlink {% if request.path == '/'|add:lang|add:'/gallery/' %}is-active{% endif %}" href="/{{ lang }}/gallery/">
+        {% if lang == 'fa' %}گالری{% else %}Gallery{% endif %}
+      </a>
+      <a class="catlink {% if request.path == '/'|add:lang|add:'/about/' %}is-active{% endif %}" href="/{{ lang }}/about/">
+        {% if lang == 'fa' %}دربارهٔ ما{% else %}About{% endif %}
+      </a>
+      <a class="catlink {% if request.path == '/'|add:lang|add:'/contact/' %}is-active{% endif %}" href="/{{ lang }}/contact/">
+        {% if lang == 'fa' %}تماس با ما{% else %}Contact{% endif %}
+      </a>
       <span class="catnav-count">{% if lang == 'fa' %}{{ archive_count|fd:lang }} خبر در آرشیو{% else %}{{ archive_count }} stories in archive{% endif %}</span>
     </div>
   </nav>

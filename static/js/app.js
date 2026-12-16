@@ -294,3 +294,30 @@
     if (overlay && !overlay.hidden) closeSearch();
   });
 })();
+
+/* ---------- گالری: لایت‌باکس (dialog) ---------- */
+(function () {
+  function openLightbox(btn) {
+    var lb = document.getElementById('g-lightbox');
+    if (!lb) return;
+    document.getElementById('g-lightbox-img').src = btn.dataset.src || '';
+    document.getElementById('g-lightbox-title').textContent = btn.dataset.title || '';
+    document.getElementById('g-lightbox-caption').textContent = btn.dataset.caption || '';
+    if (typeof lb.showModal === 'function') lb.showModal();
+    else lb.setAttribute('open', '');
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-lightbox]');
+    if (btn) { e.preventDefault(); openLightbox(btn); return; }
+    var closeBtn = e.target.closest('[data-lightbox-close]');
+    if (closeBtn) {
+      var lb = closeBtn.closest('dialog');
+      if (lb) { if (typeof lb.close === 'function') lb.close(); else lb.removeAttribute('open'); }
+      return;
+    }
+    /* click on backdrop area closes */
+    var dlg = e.target.closest('dialog.g-lightbox');
+    if (dlg && e.target === dlg) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  });
+})();

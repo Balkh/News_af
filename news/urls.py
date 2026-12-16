@@ -18,4 +18,10 @@ urlpatterns = [
     path('donate/', views.donate, name='donate'),
     path('donate/give/', views.donate_post, name='donate_give'),
     path('donate/form/', views.donate_form, name='donate_form'),
+    path('podcast/', views.podcast, name='podcast'),
+    path('gallery/', views.gallery, name='gallery'),
+    path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
+    path('contact/send/', views.contact_post, name='contact_post'),
+    path('contact/form/', views.contact_form, name='contact_form'),
 ]

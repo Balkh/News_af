@@ -14,7 +14,8 @@ from django.utils.html import format_html
 
 from .dashboard import dashboard_data
 from .helpers import fa_num, short_jalali
-from .models import Article, Category, Comment, DailyMetric, Donation, Rating, Subscriber, Tag
+from .models import (Article, Category, Comment, ContactMessage, DailyMetric,
+                     Donation, GalleryPhoto, Podcast, Rating, Subscriber, Tag)
 
 
 # ------------------------------------------------------------------
@@ -360,3 +361,133 @@ class DailyMetricAdmin(admin.ModelAdmin):
     @admin.display(description='بازدید', ordering='views')
     def pp_views(self, obj):
         return fa_num(obj.views)
+
+
+# ------------------------------------------------------------------
+# پادکست — قسمت‌های «صدای پامیر»
+# ------------------------------------------------------------------
+@admin.register(Podcast, site=admin_site)
+class PodcastAdmin(admin.ModelAdmin):
+    list_display = ('pp_number', 'pp_title', 'pp_host', 'pp_duration', 'pp_audio', 'pp_date')
+    list_display_links = ('pp_title',)
+    fieldsets = (
+        ('شناسه', {'fields': ('slug', 'number', 'published_at')}),
+        ('محتوای فارسی', {'fields': ('title_fa', 'excerpt_fa', 'host_fa')}),
+        ('محتوای انگلیسی', {'fields': ('title_en', 'excerpt_en', 'host_en')}),
+        ('صدا', {'fields': ('audio', 'duration')}),
+    )
+    date_hierarchy = 'published_at'
+    search_fields = ('title_fa', 'title_en', 'excerpt_fa', 'excerpt_en')
+
+    @admin.display(description='قسمت', ordering='number')
+    def pp_number(self, obj):
+        return fa_num(obj.number)
+
+    @admin.display(description='عنوان', ordering='title_fa')
+    def pp_title(self, obj):
+        return obj.title_fa
+
+    @admin.display(description='گوینده', ordering='host_fa')
+    def pp_host(self, obj):
+        return obj.host_fa or '—'
+
+    @admin.display(description='مدت', ordering='duration')
+    def pp_duration(self, obj):
+        return f'{fa_num(obj.duration)} دقیقه'
+
+    @admin.display(description='صدا')
+    def pp_audio(self, obj):
+        if obj.audio:
+            return format_html('<span style="background:#0e7d57;color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;">{}</span>', 'دارد')
+        return format_html('<span style="background:#8a8fa8;color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;">{}</span>', 'به‌زودی')
+
+    @admin.display(description='تاریخ (شمسی)', ordering='published_at')
+    def pp_date(self, obj):
+        return short_jalali(obj.published_at)
+
+
+# ------------------------------------------------------------------
+# گالری تصاویر
+# ------------------------------------------------------------------
+@admin.register(GalleryPhoto, site=admin_site)
+class GalleryPhotoAdmin(admin.ModelAdmin):
+    list_display = ('pp_thumb', 'pp_title', 'pp_caption', 'pp_order', 'pp_date')
+    list_display_links = ('pp_title',)
+    fieldsets = (
+        ('تصویر', {'fields': ('image',)}),
+        ('فارسی', {'fields': ('title_fa', 'caption_fa')}),
+        ('انگلیسی', {'fields': ('title_en', 'caption_en')}),
+        ('نمایش', {'fields': ('order', 'published_at')}),
+    )
+    ordering = ('order', '-published_at')
+
+    @admin.display(description='پیش‌نمایش')
+    def pp_thumb(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="width:52px;height:40px;object-fit:cover;border-radius:7px;" alt=""/>', obj.image.url)
+        return '—'
+
+    @admin.display(description='عنوان', ordering='title_fa')
+    def pp_title(self, obj):
+        return obj.title_fa
+
+    @admin.display(description='توضیح')
+    def pp_caption(self, obj):
+        c = obj.caption_fa or obj.caption_en
+        return (c[:48] + '…') if len(c) > 50 else (c or '—')
+
+    @admin.display(description='ترتیب', ordering='order')
+    def pp_order(self, obj):
+        return fa_num(obj.order)
+
+    @admin.display(description='تاریخ (شمسی)', ordering='published_at')
+    def pp_date(self, obj):
+        return short_jalali(obj.published_at)
+
+
+# ------------------------------------------------------------------
+# پیام‌های تماس با ما
+# ------------------------------------------------------------------
+@admin.register(ContactMessage, site=admin_site)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ('pp_sender', 'pp_subject', 'pp_body', 'pp_read', 'pp_date')
+    list_display_links = ('pp_subject',)
+    list_filter = ('is_read',)
+    actions = ('mark_read', 'mark_unread')
+    readonly_fields = ('name', 'email', 'subject', 'body', 'created_at')
+    date_hierarchy = 'created_at'
+
+    def has_add_permission(self, request):
+        return False  # پیام فقط از فرم سایت می‌آید
+
+    @admin.display(description='فرستنده')
+    def pp_sender(self, obj):
+        return f'{obj.name} ({obj.email})'
+
+    @admin.display(description='موضوع')
+    def pp_subject(self, obj):
+        return obj.subject
+
+    @admin.display(description='پیام')
+    def pp_body(self, obj):
+        return (obj.body[:60] + '…') if len(obj.body) > 62 else obj.body
+
+    @admin.display(description='وضعیت', ordering='is_read')
+    def pp_read(self, obj):
+        if obj.is_read:
+            return format_html('<span style="background:#0e7d57;color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;">{}</span>', 'خوانده‌شده')
+        return format_html('<span style="background:#c2385a;color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;">{}</span>', 'جدید')
+
+    @admin.display(description='تاریخ (شمسی)', ordering='created_at')
+    def pp_date(self, obj):
+        return short_jalali(obj.created_at)
+
+    @admin.action(description='علامت‌گذاری به‌عنوان خوانده‌شده')
+    def mark_read(self, request, queryset):
+        n = queryset.update(is_read=True)
+        self.message_user(request, f'{fa_num(n)} پیام خوانده‌شده شد.')
+
+    @admin.action(description='برگرداندن به وضعیت «جدید»')
+    def mark_unread(self, request, queryset):
+        n = queryset.update(is_read=False)
+        self.message_user(request, f'{fa_num(n)} پیام جدید شد.')

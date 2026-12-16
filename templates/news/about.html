@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% if lang == 'fa' %}دربارهٔ پامیر پست{% else %}About Pamir Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page about-page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--lapis)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true">
+      <path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/>
+    </svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}دربارهٔ ما{% else %}ABOUT US{% endif %}</p>
+    <h1>{% if lang == 'fa' %}از لاجورد بدخشان تا زعفران هرات{% else %}From Badakhshan lapis to Herat saffron{% endif %}</h1>
+    <p class="cb-blurb">
+      {% if lang == 'fa' %}
+      پامیر پست یک رسانهٔ دوزبانه است؛ خبرهای افغانستان را به فارسی و انگلیسی روایت می‌کند تا هم شنوندهٔ خانه باشد و هم صدا در جهان.
+      {% else %}
+      Pamir Post is a bilingual newsroom telling Afghanistan's stories in Persian and English — a home for Afghans and a window for the world.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-main">
+
+      <h2 class="about-h2">{% if lang == 'fa' %}قصهٔ نام ما{% else %}Why “Pamir”{% endif %}</h2>
+      <p>
+        {% if lang == 'fa' %}
+        پامیر، فلات مرتفع و سبزِ شرق افغانستان است؛ جایی که کوه‌های هندوکش و قره‌قروم به هم می‌رسند و قرن‌هاست راه کاروان‌های ابریشم بوده است. ما این نام را برگزیدیم چون پامیر «بلندای مشترک» است — مثل زبان فارسی که میلیون‌ها افغان را به هم می‌پیوندد، و مثل خبر مستقل که هر طرف آن باید دیده شود.
+        {% else %}
+        The Pamirs are the high, green plateau of eastern Afghanistan, where the Hindu Kush and Karakoram meet and where Silk Road caravans crossed for centuries. We chose this name because Pamir is a shared height — like the Persian language that joins millions of Afghans, and like independent news that must see both sides.
+        {% endif %}
+      </p>
+      <p>
+        {% if lang == 'fa' %}
+        دو رنگ نشانهٔ ما هم از همین سرزمین آمده‌اند: <b>لاجورد</b>، سنگ آبی‌رنگی که هزاران سال از بدخشان به تختگاه‌های جهان رفت، و <b>زعفران</b>، طلای معطری که از مزارع هرات صادر می‌شود. رنگ لاجورد و زعفران پامیر پست، رنگ خبرِ خوش‌تراش و راست است.
+        {% else %}
+        Our two brand colours come from this land: <b>lapis</b>, the deep blue stone carried from Badakhshan to the courts of the world for millennia, and <b>saffron</b>, the golden spice exported from Herat's fields. Lapis and saffron are the colours of honest, well-cut news.
+        {% endif %}
+      </p>
+
+      <h2 class="about-h2">{% if lang == 'fa' %}چه می‌کنیم؟{% else %}What we do{% endif %}</h2>
+      <ul class="about-list">
+        <li>
+          <b>{% if lang == 'fa' %}خبر دوزبانه{% else %}Bilingual news{% endif %}</b> —
+          {% if lang == 'fa' %}هر خبر، هم‌زمان به فارسی و انگلیسی؛ برای خوانندهٔ کابل و برای خوانندهٔ بیرون از مرزها.{% else %}Every story in Persian and English at once — for readers in Kabul and readers beyond the borders.{% endif %}
+        </li>
+        <li>
+          <b>{% if lang == 'fa' %}هفت تیپ خبری{% else %}Seven desks{% endif %}</b> —
+          {% if lang == 'fa' %}افغانستان، سیاسی، اقتصادی، ورزشی، اجتماعی، زنان و بین‌المللی؛ با تقویم شمسی افغانی و ارقام فارسی.{% else %}Afghanistan, politics, economy, sports, society, women and world — with the Afghan Shamsi calendar and Persian digits.{% endif %}
+        </li>
+        <li>
+          <b>{% if lang == 'fa' %}پادکست هفتگی{% else %}Weekly podcast{% endif %}</b> —
+          {% if lang == 'fa' %}«صدای پامیر»؛ گفت‌وگو و تحلیل صوتی دربارهٔ رویدادهای هفته.{% else %}“The Voice of Pamir” — audio conversations and analysis of the week's events.{% endif %}
+        </li>
+        <li>
+          <b>{% if lang == 'fa' %}گالری تصاویر{% else %}Photo gallery{% endif %}</b> —
+          {% if lang == 'fa' %}تصویرهای مفهومی از سرزمین، بازارها و زندگی روزمرهٔ افغانستان.{% else %}Concept images of the land, its bazaars and everyday life.{% endif %}
+        </li>
+        <li>
+          <b>{% if lang == 'fa' %}خبرنامهٔ صبحگاهی{% else %}Morning newsletter{% endif %}</b> —
+          {% if lang == 'fa' %}گزیدهٔ مهم‌ترین خبرها هر صبح در ایمیل شما، به زبان دلخواهتان.{% else %}The top stories in your inbox every morning, in your preferred language.{% endif %}
+        </li>
+      </ul>
+
+      <h2 class="about-h2">{% if lang == 'fa' %}باورهای ما{% else %}Our principles{% endif %}</h2>
+      <ul class="about-list">
+        <li><b>{% if lang == 'fa' %}دقت پیش از سرعت{% else %}Accuracy before speed{% endif %}</b> — {% if lang == 'fa' %}خبر را وقتی می‌دهیم که از دو منبع تایید شده باشد.{% else %}We publish when a story is confirmed by two sources.{% endif %}</li>
+        <li><b>{% if lang == 'fa' %}استقلال مالی{% else %}Financial independence{% endif %}</b> — {% if lang == 'fa' %}هیچ مالک پنهانی نداریم؛ هزینه‌ها از حمایت خوانندگان تأمین می‌شود.{% else %}No hidden owners — costs are covered by reader support.{% endif %}</li>
+        <li><b>{% if lang == 'fa' %}احترام به هر دو زبان{% else %}Respect for both languages{% endif %}</b> — {% if lang == 'fa' %}فارسی حقّ اول افغانستان است و انگلیسی پل آن به جهان؛ ترجمهٔ ما ترجمهٔ ماشینی نیست.{% else %}Persian is Afghanistan's first language and English its bridge to the world; our translations are human, not machine-made.{% endif %}</li>
+        <li><b>{% if lang == 'fa' %}بدون دیوار پرداخت{% else %}No paywall{% endif %}</b> — {% if lang == 'fa' %}همهٔ خبرها برای همه آزاد است.{% else %}Every story stays free for everyone.{% endif %}</li>
+      </ul>
+
+      <h2 class="about-h2">{% if lang == 'fa' %}پامیر پست به اعداد{% else %}Pamir Post in numbers{% endif %}</h2>
+      <div class="about-stats">
+        <div class="about-stat">
+          <b>{{ article_count|fd:lang }}</b>
+          <span>{% if lang == 'fa' %}خبر منتشرشده{% else %}stories published{% endif %}</span>
+        </div>
+        <div class="about-stat">
+          <b>۷</b>
+          <span>{% if lang == 'fa' %}تیپ خبری تخصصی{% else %}specialised desks{% endif %}</span>
+        </div>
+        <div class="about-stat">
+          <b>۲</b>
+          <span>{% if lang == 'fa' %}زبان: فارسی و انگلیسی{% else %}languages: Persian and English{% endif %}</span>
+        </div>
+        <div class="about-stat">
+          <b>{{ gallery_count|fd:lang }}</b>
+          <span>{% if lang == 'fa' %}تصویر در گالری{% else %}photos in the gallery{% endif %}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="about-side">
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}در یک نگاه{% else %}At a glance{% endif %}</h3>
+        <ul class="about-facts">
+          <li><span>{% if lang == 'fa' %}نام{% else %}Name{% endif %}</span><b>پامیر پست / Pamir Post</b></li>
+          <li><span>{% if lang == 'fa' %}زبان‌ها{% else %}Languages{% endif %}</span><b>{% if lang == 'fa' %}فارسی، انگلیسی{% else %}Persian, English{% endif %}</b></li>
+          <li><span>{% if lang == 'fa' %}تقویم{% else %}Calendar{% endif %}</span><b>{% if lang == 'fa' %}هجری شمسی افغانی{% else %}Afghan Shamsi{% endif %}</b></li>
+          <li><span>{% if lang == 'fa' %}رنگ‌ها{% else %}Colours{% endif %}</span><b>{% if lang == 'fa' %}لاجورد و زعفران{% else %}Lapis and saffron{% endif %}</b></li>
+          <li><span>{% if lang == 'fa' %}مدل مالی{% else %}Funding{% endif %}</span><b>{% if lang == 'fa' %}حمایت خوانندگان{% else %}Reader-funded{% endif %}</b></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}با ما در تماس باشید{% else %}Get in touch{% endif %}</h3>
+        <p class="muted">
+          {% if lang == 'fa' %}برای پیشنهاد خبر، همکاری یا پیام به تحریریه:{% else %}To suggest a story, collaborate or reach the newsroom:{% endif %}
+        </p>
+        <a class="about-contact-btn" href="/{{ lang }}/contact/">
+          {% if lang == 'fa' %}فرم تماس با ما{% else %}Contact form{% endif %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <div class="box">
+        <h3 class="box-title">{% if lang == 'fa' %}حمایت کنید{% else %}Support us{% endif %}</h3>
+        <p class="muted">{% if lang == 'fa' %}پامیر پست بدون تبلیغات اجباری کار می‌کند؛ هر افغانی، گزارش بعدی را ممکن می‌سازد.{% else %}Pamir Post runs without forced ads; every AFN makes the next story possible.{% endif %}</p>
+        <a class="about-contact-btn" href="/{{ lang }}/donate/">
+          {% if lang == 'fa' %}حمایت مالی{% else %}Donate{% endif %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+</div>
+{% endblock %}
