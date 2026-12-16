@@ -589,13 +589,28 @@ html[lang='en'].dark .article-body > p:first-of-type::first-letter { color: var(
 .cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 
 /* ---------- Newsletter ---------- */
-.nl-form { display: flex; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); transition: border-color .25s; }
-.nl-form:focus-within { border-color: var(--lapis); }
-.nl-form input { border: 0; background: transparent; }
-.nl-form input:focus { border-color: transparent; }
-.nl-btn { flex-shrink: 0; border: 0; background: var(--lapis-deep); color: #fff; padding: 0 18px; font-size: .82rem; font-weight: 800; transition: background .25s, color .25s; }
+.nl-form { display: flex; flex-direction: column; gap: 7px; }
+.nl-row {
+  display: flex; align-items: stretch; overflow: hidden;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: var(--paper); transition: border-color .25s, background .25s;
+}
+.nl-row:hover { border-color: color-mix(in srgb, var(--lapis) 55%, var(--line)); }
+.nl-row:focus-within { border-color: var(--lapis); background: var(--surface); }
+.nl-row input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; }
+.nl-row input:focus { border-color: transparent; }
+.nl-btn { flex-shrink: 0; border: 0; background: var(--lapis-deep); color: #fff; padding: 0 20px; font-size: .82rem; font-weight: 800; transition: background .25s, color .25s; }
 .dark .nl-btn { background: var(--lapis); color: #0b0f22; }
 .nl-btn:hover { background: var(--saffron); color: #20160a; }
+.nl-preview {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .72rem; font-weight: 700; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 3px;
+  transition: color .25s;
+}
+.nl-preview svg { width: 13px; height: 13px; opacity: .8; }
+.nl-preview:hover { color: var(--lapis); }
 .nl-done { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .nl-done .flash { margin: 4px 0; }
 
@@ -702,12 +717,6 @@ html[lang='en'].dark .article-body > p:first-of-type::first-letter { color: var(
 .pp-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- newsletter extras ---------- */
-.nl-preview {
-  font-size: .72rem; font-weight: 700; color: var(--muted);
-  text-decoration: underline; text-underline-offset: 3px;
-  white-space: nowrap;
-}
-.nl-preview:hover { color: var(--lapis); }
 .unsub-card {
   max-width: 560px; margin: 3rem auto;
   background: var(--surface); border: 1px solid var(--line);

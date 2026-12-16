@@ -1,7 +1,7 @@
 {% load news_extras %}
 {% if nl_state %}
 <div class="nl-done">
-  <div class="flash flash-{{ nl_state }}">{{ nl_msg }}</div>
+  <div class="flash {% if nl_state == 'error' %}flash-err{% else %}flash-{{ nl_state }}{% endif %}">{{ nl_msg }}</div>
   <button type="button" class="linklike"
           hx-get="/{{ lang }}/newsletter/form/" hx-target="closest .nl-done" hx-swap="outerHTML">
     {% if lang == 'fa' %}عضویت با ایمیل دیگر{% else %}Subscribe another email{% endif %}
@@ -10,11 +10,18 @@
 {% else %}
 <form class="nl-form" hx-post="/{{ lang }}/newsletter/" hx-target="this" hx-swap="outerHTML">
     {% csrf_token %}
-  <input type="email" name="email" required maxlength="120"
-         placeholder="{% if lang == 'fa' %}ایمیل شما…{% else %}Your email…{% endif %}">
-  <button type="submit" class="nl-btn">{% if lang == 'fa' %}عضویت{% else %}Join{% endif %}</button>
-  <a class="nl-preview" href="/{{ lang }}/newsletter/preview/" title="{% if lang == 'fa' %}پیش‌نمایش ایمیل صبحگاهی{% else %}Preview the morning email{% endif %}">
-    {% if lang == 'fa' %}پیش‌نمایش ایمیل{% else %}Email preview{% endif %}
+  <div class="nl-row">
+    <input type="email" name="email" required maxlength="120"
+           placeholder="{% if lang == 'fa' %}ایمیل شما…{% else %}Your email…{% endif %}"
+           aria-label="{% if lang == 'fa' %}ایمیل برای عضویت در خبرنامهٔ پامیر پست{% else %}Email for the Pamir Post newsletter{% endif %}">
+    <button type="submit" class="nl-btn">{% if lang == 'fa' %}عضویت{% else %}Join{% endif %}</button>
+  </div>
+  <a class="nl-preview" href="/{{ lang }}/newsletter/preview/"
+     title="{% if lang == 'fa' %}ببینید ایمیل صبحگاهی چه شکلی است{% else %}See what the morning email looks like{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+    {% if lang == 'fa' %}پیش‌نمایش ایمیل صبحگاهی{% else %}Preview the morning email{% endif %}
   </a>
 </form>
 {% endif %}
