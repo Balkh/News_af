@@ -332,3 +332,107 @@ button.default, input[type="submit"].default {
 }
 .ppd-notes li b { display: block; margin-bottom: 4px; }
 .ppd-notes li p { margin: 0; font-size: .82rem; line-height: 1.9; color: var(--pp-muted); }
+
+/* ============================================================
+   صفحهٔ ورود اختصاصی — لاجورد عمیق، کارت سفید، دکمهٔ زعفرانی
+   ============================================================ */
+body.pp-login-page {
+  background: linear-gradient(165deg, #101c4d 0%, var(--pp-deep) 35%, var(--pp-lapis) 72%, var(--pp-plum) 100%) !important;
+  min-height: 100vh;
+  display: flex !important;
+  flex-direction: column;
+}
+body.pp-login-page #header { position: relative; z-index: 2; }
+body.pp-login-page #content {
+  flex: 1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 34px 16px 46px;
+  background: transparent !important;
+}
+body.pp-login-page #site-name a { font-size: 1.1rem; }
+
+.pp-login { width: 100%; max-width: 430px; }
+
+.pp-login-card {
+  background: var(--pp-white);
+  border-radius: var(--pp-r-lg);
+  border-top: 4px solid var(--pp-saffron);
+  box-shadow: 0 32px 70px -22px rgba(4, 10, 40, .6);
+  padding: 36px 32px 26px;
+  text-align: center;
+}
+
+.pp-login-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 17px;
+  background: linear-gradient(135deg, var(--pp-saffron), var(--pp-saffron-ink));
+  color: var(--pp-white); font-weight: 900; font-size: 1.7rem;
+  box-shadow: 0 10px 22px -8px rgba(201, 127, 30, .55);
+}
+
+.pp-login-title {
+  margin: 14px 0 0; font-size: 1.5rem; font-weight: 900;
+  color: var(--pp-deep); letter-spacing: .2px;
+}
+.pp-login-sub { margin: 7px 0 22px; font-size: .8rem; color: var(--pp-muted); }
+
+.pp-login-field { text-align: right; margin-bottom: 16px; }
+.pp-login-field label {
+  display: block; font-size: .8rem; font-weight: 800;
+  color: var(--pp-ink); margin-bottom: 7px;
+}
+.pp-login-field input {
+  width: 100%; box-sizing: border-box;
+  border: 1px solid var(--pp-line); border-radius: 12px;
+  padding: 11px 14px; font-size: .95rem;
+  background: var(--pp-paper); color: var(--pp-ink);
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.pp-login-field input:focus {
+  outline: none; border-color: var(--pp-lapis); background: var(--pp-white);
+  box-shadow: 0 0 0 3px rgba(42, 61, 155, .14);
+}
+.pp-login .errorlist { list-style: none; margin: 6px 0 0; padding: 0; }
+.pp-login .errorlist li {
+  color: var(--pp-rose); font-size: .74rem; font-weight: 700;
+  text-align: right;
+}
+
+.pp-login-err {
+  background: color-mix(in srgb, var(--pp-rose) 8%, var(--pp-white));
+  border: 1px solid color-mix(in srgb, var(--pp-rose) 32%, var(--pp-white));
+  color: var(--pp-rose);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: .8rem; font-weight: 600;
+  margin-bottom: 18px; text-align: right;
+}
+
+.pp-login-btn {
+  width: 100%; margin-top: 6px;
+  background: var(--pp-saffron); color: var(--pp-white);
+  border: 0; border-radius: 14px; padding: 12px 16px;
+  font-size: .95rem; font-weight: 800; cursor: pointer;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  transition: background .2s, transform .1s;
+}
+.pp-login-btn:hover { background: var(--pp-saffron-ink); }
+.pp-login-btn:active { transform: translateY(1px); }
+
+.pp-login-foot {
+  margin-top: 22px; padding-top: 15px;
+  border-top: 1px dashed var(--pp-line);
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: .72rem; color: var(--pp-muted);
+}
+.pp-login-foot a { color: var(--pp-lapis) !important; font-weight: 800; font-size: .78rem; }
+.pp-login-foot a:hover { color: var(--pp-saffron-ink) !important; }
+.pp-login-foot span { opacity: .85; }
+
+/* موبایل — کارت تمام‌عرض با فاصلهٔ کم */
+@media (max-width: 480px) {
+  .pp-login-card { padding: 28px 20px 22px; }
+  body.pp-login-page #content { padding: 22px 12px 34px; }
+}

@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{# صفحهٔ ورود اختصاصی پامیر پست — برند لاجورد/زعفران، همان دروازهٔ واحد ادمین #}
+
+{% block bodyclass %}{{ block.super }} pp-login-page{% endblock %}
+
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+<div class="pp-login" dir="rtl">
+  <div class="pp-login-card">
+
+    <div class="pp-login-mark" aria-hidden="true">پ</div>
+    <h1 class="pp-login-title">پامیر پست</h1>
+    <p class="pp-login-sub">پنل مدیریت تحریریه — ورود گزارشگر و سردبیر</p>
+
+    {% if form.errors %}
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+          <div class="pp-login-err">{{ error }}</div>
+        {% endfor %}
+      {% else %}
+        <div class="pp-login-err">نام کاربری یا گذرواژه درست نیست. لطفاً دوباره تلاش کنید.</div>
+      {% endif %}
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="pp-login-field">
+        <label for="id_username">نام کاربری</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="pp-login-field">
+        <label for="id_password">گذرواژه</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="pp-login-btn">ورود به پنل</button>
+    </form>
+
+    <div class="pp-login-foot">
+      <a href="/">← بازگشت به سایت</a>
+      <span>حساب کاربری فقط از طریق مدیریت تحریریه صادر می‌شود</span>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
