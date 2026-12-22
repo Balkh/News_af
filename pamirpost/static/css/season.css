@@ -1,0 +1,144 @@
+/* ============================================================
+   Pamir Post — Seasonal decoration (Shamsi seasons)
+   Season key comes from <body data-season="..."> set by the
+   `season` context processor (Asia/Kabul timezone).
+   winter ❄ snowflakes · autumn 🍂 leaves · spring 🌸 petals
+   summer ✨ rising golden glints
+   Layer is pointer-events:none and sits below search overlay.
+   ============================================================ */
+
+#pp-season {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  overflow: hidden;
+}
+
+/* --- soft seasonal wash over the whole page --- */
+#pp-season .pp-tint { position: absolute; inset: 0; }
+
+body.season-winter #pp-season .pp-tint {
+  background: linear-gradient(180deg,
+    rgba(147, 171, 255, .10) 0%,
+    rgba(186, 205, 255, .13) 55%,
+    rgba(224, 242, 254, .12) 100%);
+}
+body.season-autumn #pp-season .pp-tint {
+  background: linear-gradient(180deg,
+    rgba(217, 119, 6, .06) 0%,
+    rgba(180, 83, 9, .09) 60%,
+    rgba(120, 53, 15, .09) 100%);
+}
+body.season-spring #pp-season .pp-tint {
+  background: linear-gradient(180deg,
+    rgba(244, 114, 182, .05) 0%,
+    rgba(74, 222, 128, .07) 60%,
+    rgba(251, 207, 232, .08) 100%);
+}
+body.season-summer #pp-season .pp-tint {
+  background: linear-gradient(180deg,
+    rgba(250, 204, 21, .07) 0%,
+    rgba(201, 127, 30, .09) 55%,
+    rgba(120, 53, 15, .07) 100%);
+}
+
+/* dark mode keeps the wash even subtler */
+html.dark body.season-winter #pp-season .pp-tint {
+  background: linear-gradient(180deg, rgba(96, 125, 220, .09), rgba(70, 90, 160, .13));
+}
+html.dark body.season-autumn #pp-season .pp-tint {
+  background: linear-gradient(180deg, rgba(180, 100, 20, .09), rgba(120, 60, 15, .13));
+}
+html.dark body.season-spring #pp-season .pp-tint {
+  background: linear-gradient(180deg, rgba(190, 90, 140, .07), rgba(70, 140, 90, .09));
+}
+html.dark body.season-summer #pp-season .pp-tint {
+  background: linear-gradient(180deg, rgba(190, 150, 40, .09), rgba(140, 90, 20, .11));
+}
+
+/* --- falling / rising particles --- */
+.pp-drop {
+  position: absolute;
+  top: -8vh;
+  will-change: transform;
+  animation: pp-fall var(--d, 12s) linear var(--delay, 0s) infinite;
+}
+.pp-drop.pp-rise {
+  top: auto;
+  bottom: -6vh;
+  animation-name: pp-rise;
+}
+
+@keyframes pp-fall {
+  0%   { transform: translate3d(0, -4vh, 0); }
+  100% { transform: translate3d(var(--sway, 6vw), 108vh, 0); }
+}
+@keyframes pp-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  12%  { opacity: .8; }
+  85%  { opacity: .45; }
+  100% { transform: translate3d(var(--sway, 3vw), -108vh, 0); opacity: 0; }
+}
+
+/* gentle horizontal sway + tilt inside each drop — duration & amplitude
+   are per-particle (--swayDur / --swayAmp) so nothing moves in sync */
+#pp-season .pp-shape {
+  display: block;
+  animation: pp-osc var(--swayDur, 2.6s) ease-in-out infinite alternate;
+}
+@keyframes pp-osc {
+  0%   { transform: translateX(calc(var(--swayAmp, 1.5vw) * -1)) rotate(0deg); }
+  100% { transform: translateX(var(--swayAmp, 1.5vw)) rotate(9deg); }
+}
+
+/* ❄ snow — soft white blobs, not crisp circles. Real falling snow reads
+   as out-of-focus white dots with feathered edges, so the gradient fades
+   to transparent instead of ending in a hard rim. */
+.pp-flake {
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%,
+    rgba(255, 255, 255, .98) 0%,
+    rgba(255, 255, 255, .80) 36%,
+    rgba(235, 244, 255, .34) 62%,
+    rgba(235, 244, 255, 0) 74%);
+  box-shadow: 0 0 5px rgba(255, 255, 255, .22);
+}
+/* depth layers: farther away = sharper & fainter, closer = blurrier
+   (bokeh) with a wider glow */
+.pp-flake.pp-far  { filter: blur(.4px); }
+.pp-flake.pp-mid  { filter: blur(.8px); }
+.pp-flake.pp-near {
+  filter: blur(1.5px);
+  box-shadow: 0 0 10px rgba(255, 255, 255, .28);
+}
+
+/* 🍂 leaf — two-tone gradient, spins while falling */
+.pp-leaf {
+  border-radius: 0 72% 0 72%;
+  background: linear-gradient(135deg, var(--c1, #d97706), var(--c2, #b45309));
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, .25);
+  animation: pp-osc 2.6s ease-in-out infinite alternate,
+             pp-spin var(--spin, 3.2s) linear infinite;
+}
+/* 🌸 petal */
+.pp-petal {
+  border-radius: 65% 0 65% 0;
+  background: linear-gradient(135deg, var(--c1, #f9a8d4), var(--c2, #ec4899));
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, .3);
+  animation: pp-osc 2.9s ease-in-out infinite alternate,
+             pp-spin var(--spin, 3.8s) linear infinite;
+}
+@keyframes pp-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+
+/* ✨ summer glint (rises) */
+.pp-glint {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, .95), rgba(201, 127, 30, .25));
+  box-shadow: 0 0 8px rgba(250, 204, 21, .35);
+}
+
+/* accessibility: no motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  #pp-season .pp-drop { display: none; }
+}

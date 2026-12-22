@@ -1,19 +1,16 @@
-# Python
+skills/
+node_modules/
+
+# فضای کار سندباکس — هرگز کامیت نشود
+.env
+*.log
 __pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-
-# Django runtime data (never commit real user data)
+*.pyc
 db.sqlite3
-dev.log
+download/
+shots/
+tool-results/
+scripts/
+pamir-post/
 sent_emails/
-
-# Media uploads (if enabled later)
-media/
-
-# Editors / OS
-.idea/
-.vscode/
-.DS_Store
+qa_shots/

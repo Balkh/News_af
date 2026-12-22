@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django runtime data (never commit real user data)
+db.sqlite3
+dev.log
+sent_emails/
+
+# Media uploads (if enabled later)
+media/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

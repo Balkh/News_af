@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load news_extras %}
+
+{% block title %}{% if lang == 'fa' %}همهٔ اخبار{% else %}All news{% endif %} | {% if lang == 'fa' %}پامیر پست{% else %}Pamir Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+
+  <div class="cat-banner fade-up" style="--cb:var(--lapis)">
+    <svg viewBox="0 0 24 24" class="cb-motif" fill="currentColor" aria-hidden="true"><path d="M1 20 7 8l4 7 3-4.5L23 20Z"/><circle cx="19" cy="6" r="2.4"/></svg>
+    <p class="cb-kicker">{% if lang == 'fa' %}آرشیو خبری{% else %}NEWS ARCHIVE{% endif %}</p>
+    <h1>{% if lang == 'fa' %}همهٔ اخبار{% else %}All news{% endif %}</h1>
+    <p class="cb-blurb">{% if lang == 'fa' %}تمام خبرهای دوزبانهٔ پامیر پست در یک فهرست؛ تازه‌ترین‌ها اول.{% else %}Every Pamir Post story in one feed, newest first.{% endif %}</p>
+    <p class="cb-count">{% if lang == 'fa' %}{{ total|fd:lang }} خبر{% else %}{{ total }} stories{% endif %}</p>
+  </div>
+
+  <div class="grid g3">
+    {% for a in items %}
+      {% include 'partials/_card.html' with a=a delay=forloop.counter0 %}
+    {% endfor %}
+  </div>
+
+  {% include 'partials/_pagination.html' %}
+
+</div>
+{% endblock %}

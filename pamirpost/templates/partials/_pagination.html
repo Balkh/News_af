@@ -1,0 +1,39 @@
+{% load news_extras %}
+{% comment %}
+Numbered pagination bar — prev / page numbers with ellipsis / next.
+Links are plain URLs so htmx-boosted navigation keeps the site snappy,
+and they work without JS. RTL mirroring handled by CSS ([dir="rtl"]).
+{% endcomment %}
+{% if pg.pg_total > 1 %}
+<nav class="pagination fade-up" aria-label="{% if lang == 'fa' %}صفحه‌بندی{% else %}Pagination{% endif %}">
+  {% if pg.pg_prev %}
+  <a class="pg-btn" href="{{ base_url }}?page={{ pg.pg_prev }}" rel="prev" aria-label="{% if lang == 'fa' %}صفحهٔ قبل{% else %}Previous page{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="pg-flip" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  {% else %}
+  <span class="pg-btn is-off" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="pg-flip" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  {% endif %}
+
+  {% for p in pg.pg_window %}
+    {% if p == '…' %}
+    <span class="pg-dots" aria-hidden="true">…</span>
+    {% elif p == pg.pg_current %}
+    <span class="pg-btn is-current" aria-current="page">{{ p|fd:lang }}</span>
+    {% else %}
+    <a class="pg-btn" href="{{ base_url }}?page={{ p }}">{{ p|fd:lang }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if pg.pg_next %}
+  <a class="pg-btn" href="{{ base_url }}?page={{ pg.pg_next }}" rel="next" aria-label="{% if lang == 'fa' %}صفحهٔ بعد{% else %}Next page{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="pg-flip" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  {% else %}
+  <span class="pg-btn is-off" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="pg-flip" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  {% endif %}
+</nav>
+{% endif %}
