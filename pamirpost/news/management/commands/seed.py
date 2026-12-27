@@ -583,6 +583,29 @@ class Command(BaseCommand):
                 photo.save()
         self.stdout.write(f'gallery photos: {GalleryPhoto.objects.count()}')
 
+        # بازسازی فایل‌های رسانه‌ای: بعد از بازیابی DB با loaddata، رکوردها هستند
+        # ولی فایل‌های داخل media/ روی دیسک نیستند (loaddata فایل کپی نمی‌کند)؛
+        # اگر نسخهٔ نمونه در static/ موجود باشد، بازگردانده می‌شود.
+        import shutil
+        from pathlib import Path as _Path
+        from django.conf import settings as _settings
+        _base = _Path(_settings.BASE_DIR)
+        for obj in Podcast.objects.all():
+            rel = str(obj.audio.name or '')
+            dest, src = _base / 'media' / rel, _base / 'static' / rel
+            if rel and not dest.exists() and src.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, dest)
+                self.stdout.write(f'media file restored: {rel}')
+        for obj in GalleryPhoto.objects.all():
+            rel = str(obj.image.name or '')
+            dest = _base / 'media' / rel
+            src = _base / 'static' / 'img' / rel
+            if rel and not dest.exists() and src.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, dest)
+                self.stdout.write(f'media file restored: {rel}')
+
         # Superuser — گذرواژه هرگز در کد نوشته نمی‌شود (مخزن عمومی است!).
         # ترتیب خواندن: DJANGO_SUPERUSER_PASSWORD ← فایل .admin_pw (خارج از گیت) ← تصادفی.
         if not User.objects.filter(username='admin').exists():
