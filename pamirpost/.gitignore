@@ -20,4 +20,5 @@ media/
 
 # secret key - never publish
 .secret_key
+.admin_pw
 staticfiles/

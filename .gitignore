@@ -15,3 +15,4 @@ sent_emails/
 qa_shots/
 
 # local runtime backups (contains subscriber data) - never publish
+backups/

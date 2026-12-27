@@ -48,7 +48,9 @@ python3 manage.py runserver 0.0.0.0:3000
 
 - فارسی: `/fa/` (و ریشهٔ `/`) · انگلیسی: `/en/` · مدیریت: `/admin/`
 - پیش‌نمایش خبرنامه: `/fa/newsletter/preview/`
-- پیش‌فرض‌ها مخصوص توسعه‌اند (`DEBUG=True`، `ALLOWED_HOSTS=['*']`) — پیش از استقرار واقعی تنظیم کنید.
+- امنیت پیش‌فرض: `DEBUG=False`، `ALLOWED_HOSTS` محدود، کلید نشست در `.secret_key` (خارج از گیت)،
+  گذرواژهٔ ادمین از `DJANGO_SUPERUSER_PASSWORD` یا `.admin_pw` (خارج از گیت، هرگز در کد) و
+  قفل ضد brute-force ورود ادمین (۵ تلاش ناموفق → ۱۵ دقیقه).
 
 ### متغیرهای محیطی (اختیاری)
 

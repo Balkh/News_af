@@ -583,9 +583,26 @@ class Command(BaseCommand):
                 photo.save()
         self.stdout.write(f'gallery photos: {GalleryPhoto.objects.count()}')
 
-        # Superuser
+        # Superuser — گذرواژه هرگز در کد نوشته نمی‌شود (مخزن عمومی است!).
+        # ترتیب خواندن: DJANGO_SUPERUSER_PASSWORD ← فایل .admin_pw (خارج از گیت) ← تصادفی.
         if not User.objects.filter(username='admin').exists():
-            User.objects.create_superuser('admin', 'admin@pamirpost.af', 'pamir2026')
-            self.stdout.write('superuser created: admin / pamir2026')
+            from django.conf import settings as dj_settings
+            pw = os.environ.get('DJANGO_SUPERUSER_PASSWORD', '')
+            source = 'DJANGO_SUPERUSER_PASSWORD'
+            if not pw:
+                try:
+                    pw = (dj_settings.BASE_DIR / '.admin_pw').read_text().strip()
+                    source = '.admin_pw'
+                except OSError:
+                    pw = ''
+            if not pw:
+                import secrets as _secrets
+                pw = _secrets.token_urlsafe(16)
+                source = 'random'
+            User.objects.create_superuser('admin', 'admin@pamirpost.af', pw)
+            msg = f'superuser created: admin (password source: {source})'
+            if source == 'random':
+                msg += f' — password: {pw}  (فقط همین‌جا چاپ شد؛ ذخیره کنید)'
+            self.stdout.write(msg)
 
         self.stdout.write(self.style.SUCCESS('Seed complete.'))
