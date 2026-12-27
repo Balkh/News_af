@@ -1,6 +1,6 @@
 from django.conf import settings
-from django.conf.urls.static import static
-from django.urls import path, include
+from django.urls import path, re_path, include
+from django.views.static import serve as media_serve
 
 from news import views
 from news.admin import admin_site
@@ -11,5 +11,9 @@ urlpatterns = [
     path('<str:lang>/', include('news.urls')),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# سرو فایل‌های آپلودی (صوت پادکست، تصاویر گالری) — مستقل از DEBUG تا با
+# DEBUG=False هم پخش‌کنندهٔ پادکست کار کند؛ django.views.static.serve خودش
+# جلوگیری از directory traversal را انجام می‌دهد.
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', media_serve, {'document_root': settings.MEDIA_ROOT}),
+]

@@ -39,6 +39,8 @@
   <form class="comment-form" hx-post="/{{ lang }}/article/{{ a.slug }}/comment/"
         hx-target="#comments-block" hx-swap="outerHTML">
       {% csrf_token %}
+    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
+           style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
     <h3>{% if lang == 'fa' %}نظر خود را بنویسید{% else %}Leave a comment{% endif %}</h3>
     <div class="cf-row">
       <input type="text" name="name" required maxlength="80"

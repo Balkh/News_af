@@ -17,3 +17,7 @@ media/
 .idea/
 .vscode/
 .DS_Store
+
+# secret key - never publish
+.secret_key
+staticfiles/

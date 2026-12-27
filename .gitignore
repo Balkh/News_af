@@ -10,10 +10,8 @@ db.sqlite3
 download/
 shots/
 tool-results/
-scripts/
 pamir-post/
 sent_emails/
 qa_shots/
 
 # local runtime backups (contains subscriber data) - never publish
-backups/

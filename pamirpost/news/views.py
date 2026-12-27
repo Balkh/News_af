@@ -1,5 +1,6 @@
 import math
 
+from django.core.cache import cache
 from django.db.models import Avg, Count, F, Q, Sum
 from django.http import HttpResponse, Http404
 from django.shortcuts import render
@@ -35,6 +36,32 @@ def is_partial(request):
     hx = request.headers.get('HX-Request')
     boosted = request.headers.get('HX-Boosted')
     return bool(hx) and not boosted
+
+
+# ---------- ضد اسپم: محدودیت نرخ + honeypot ----------
+
+def client_ip(request):
+    """IP واقعی کاربر — پشت پراکسی پیش‌نمایش از X-Forwarded-For."""
+    xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    return (xff.split(',')[0].strip() or request.META.get('REMOTE_ADDR', '?'))
+
+
+def throttled(request, bucket, limit, window):
+    """اگر این IP در بازهٔ window بیشتر از limit درخواست POST به این bucket
+    زده باشد True — درخواست اضافی رد می‌شود."""
+    key = f'pp-thr:{bucket}:{client_ip(request)}'
+    n = cache.get(key, 0)
+    if n >= limit:
+        return True
+    cache.set(key, n + 1, window)
+    return False
+
+
+def is_bot(request):
+    """honeypot: فیلد مخفی «website» فقط توسط ربات‌ها پر می‌شود.
+    درسته که کاربر واقعی نمی‌تواند آن را ببیند (خارج از صفحه است)، ولی درسته
+    که پر بودنش یعنی ربات — پاسخ جعلی می‌دهیم و چیزی ذخیره نمی‌کنیم."""
+    return bool((request.POST.get('website') or '').strip())
 
 
 def _page(request):
@@ -224,6 +251,18 @@ def comment_post(request, lang, slug):
     a = pub().filter(slug=slug).first()
     if a is None:
         return HttpResponse('', status=404)
+    if throttled(request, 'comment', 10, 3600):
+        return render(request, 'partials/comments_block.html', {
+            'a': a, 'comments': list(a.comments.filter(approved=True)),
+            'error': ('تعداد نظرات شما زیاد بود؛ کمی بعد دوباره تلاش کنید.' if lang == 'fa'
+                      else 'You have posted too many comments — please try again later.'),
+            'thanks': False, 'form_data': {},
+        })
+    if is_bot(request):
+        return render(request, 'partials/comments_block.html', {
+            'a': a, 'comments': list(a.comments.filter(approved=True)),
+            'error': None, 'thanks': True, 'form_data': {},
+        })
     name = (request.POST.get('name') or '').strip()
     email = (request.POST.get('email') or '').strip()
     body = (request.POST.get('body') or '').strip()
@@ -251,10 +290,13 @@ def rate_post(request, lang, slug):
     a = pub().filter(slug=slug).first()
     if a is None:
         return HttpResponse('', status=404)
-    try:
-        stars = int(request.POST.get('stars', 0))
-    except (TypeError, ValueError):
+    if throttled(request, 'rate', 30, 3600) or is_bot(request):
         stars = 0
+    else:
+        try:
+            stars = int(request.POST.get('stars', 0))
+        except (TypeError, ValueError):
+            stars = 0
     if not request.session.session_key:
         request.session.create()
     if 1 <= stars <= 5:
@@ -275,7 +317,13 @@ def _validate_email(email):
 def newsletter_post(request, lang):
     email = (request.POST.get('email') or '').strip().lower()
     state, msg = None, ''
-    if not _validate_email(email):
+    if throttled(request, 'newsletter', 5, 3600):
+        state, msg = 'error', ('درخواست‌های زیادی از سمت شما؛ لطفاً کمی بعد تلاش کنید.' if lang == 'fa'
+                               else 'Too many requests from you — please try again later.')
+    elif is_bot(request):
+        state, msg = 'ok', ('عضویت شما ثبت شد! گزیدهٔ خبرها هر صبح به ایمیلت می‌رسد.' if lang == 'fa'
+                            else 'You are in! The morning digest will land in your inbox.')
+    elif not _validate_email(email):
         state, msg = 'error', ('ایمیل معتبر نیست؛ لطفاً دوباره تلاش کن.' if lang == 'fa'
                                else 'That email does not look valid — please try again.')
     elif Subscriber.objects.filter(email=email).exists():
@@ -346,6 +394,18 @@ def donate(request, lang):
 
 @require_POST
 def donate_post(request, lang):
+    if throttled(request, 'donate', 10, 3600):
+        return render(request, 'partials/donate_box.html', {
+            **_donate_ctx(), 'state': 'error',
+            'msg': ('درخواست‌های زیادی از سمت شما؛ لطفاً کمی بعد تلاش کنید.' if lang == 'fa'
+                    else 'Too many requests from you — please try again later.'),
+            'given': None, 'fa': lang == 'fa',
+        })
+    if is_bot(request):
+        return render(request, 'partials/donate_box.html', {
+            **_donate_ctx(), 'state': 'ok', 'msg': '',
+            'given': 500, 'fa': lang == 'fa',
+        })
     amount_raw = (request.POST.get('amount') or '').strip()
     amount = None
     try:
@@ -437,6 +497,20 @@ def contact(request, lang):
 @require_POST
 @lang_guard
 def contact_post(request, lang):
+    if throttled(request, 'contact', 5, 3600):
+        return render(request, 'partials/contact_form.html', {
+            'state': 'error',
+            'msg': ('درخواست‌های زیادی از سمت شما؛ لطفاً کمی بعد تلاش کنید.' if lang == 'fa'
+                    else 'Too many requests from you — please try again later.'),
+            'lang': lang,
+        })
+    if is_bot(request):
+        return render(request, 'partials/contact_form.html', {
+            'state': 'ok',
+            'msg': ('پیام شما رسید! تیم پامیر پست خیلی زود پاسخ می‌دهد. 💙' if lang == 'fa'
+                    else 'Message received! The Pamir Post team will reply soon.'),
+            'lang': lang,
+        })
     name = (request.POST.get('name') or '').strip()
     email = (request.POST.get('email') or '').strip()
     subject = (request.POST.get('subject') or '').strip()

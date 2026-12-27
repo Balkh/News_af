@@ -10,6 +10,8 @@
 {% else %}
 <form class="nl-form" hx-post="/{{ lang }}/newsletter/" hx-target="this" hx-swap="outerHTML">
     {% csrf_token %}
+  <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
+         style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
   <div class="nl-row">
     <input type="email" name="email" required maxlength="120"
            placeholder="{% if lang == 'fa' %}ایمیل شما…{% else %}Your email…{% endif %}"

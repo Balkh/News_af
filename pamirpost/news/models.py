@@ -1,6 +1,7 @@
 import uuid
 
 from django.contrib.auth.models import Group
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.models import F
 from django.utils import timezone
@@ -268,8 +269,12 @@ class Podcast(models.Model):
     title_en = models.CharField('عنوان انگلیسی', max_length=250)
     excerpt_fa = models.TextField('لید فارسی', help_text='دو-سه خط دربارهٔ محتوای این قسمت')
     excerpt_en = models.TextField('لید انگلیسی')
-    audio = models.FileField('فایل صوتی', upload_to='podcast/', blank=True,
-                             help_text='فایل MP3/M4A؛ خالی بودن یعنی پخش‌کنندهٔ در انتظار صدا')
+    audio = models.FileField(
+        'فایل صوتی', upload_to='podcast/', blank=True,
+        validators=[FileExtensionValidator(
+            allowed_extensions=['mp3', 'm4a', 'wav', 'ogg', 'mpeg'],
+            message='فقط فایل‌های صوتی MP3، M4A، WAV یا OGG مجاز هستند.')],
+        help_text='فایل MP3/M4A؛ خالی بودن یعنی پخش‌کنندهٔ در انتظار صدا')
     duration = models.PositiveSmallIntegerField('مدت (دقیقه)', default=10)
     host_fa = models.CharField('گویندهٔ فارسی', max_length=100, blank=True)
     host_en = models.CharField('گویندهٔ انگلیسی', max_length=100, blank=True)
